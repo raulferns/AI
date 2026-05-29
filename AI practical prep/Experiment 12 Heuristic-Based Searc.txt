@@ -1,0 +1,137 @@
+Experiment 12 Heuristic-Based Search in Maze Problem
+
+
+from queue import PriorityQueue
+
+# Maze Grid
+maze = [
+    [0, 0, 0, 0],
+    [1, 1, 0, 1],
+    [0, 0, 0, 0],
+    [0, 1, 1, 0]
+]
+
+# Start and Goal
+start = (0, 0)
+goal = (3, 3)
+
+rows = len(maze)
+cols = len(maze[0])
+
+# Heuristic Function
+def heuristic(a, b):
+
+    return abs(a[0] - b[0]) + \
+           abs(a[1] - b[1])
+
+
+# A* Search
+def astar():
+
+    pq = PriorityQueue()
+
+    pq.put((0, start, [start], 0))
+
+    visited = set()
+
+    print("Explored States:")
+
+    while not pq.empty():
+
+        f, current, path, g = pq.get()
+
+        if current in visited:
+            continue
+
+        visited.add(current)
+
+        print(current)
+
+        # Goal found
+        if current == goal:
+            return path
+
+        x, y = current
+
+        # Possible moves
+        directions = [
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1)
+        ]
+
+        for dx, dy in directions:
+
+            nx = x + dx
+            ny = y + dy
+
+            neighbor = (nx, ny)
+
+            # Valid move
+            if (0 <= nx < rows and
+                0 <= ny < cols and
+                maze[nx][ny] == 0 and
+                neighbor not in visited):
+
+                new_g = g + 1
+
+                new_f = new_g + \
+                        heuristic(neighbor, goal)
+
+                pq.put((
+                    new_f,
+                    neighbor,
+                    path + [neighbor],
+                    new_g
+                ))
+
+    return None
+
+
+# Run Search
+result = astar()
+
+# Display Result
+if result:
+
+    print("\nShortest Path:")
+
+    for step in result:
+        print(step)
+
+    print("\nTotal Steps:",
+          len(result) - 1)
+
+else:
+    print("Path not found.")
+
+
+
+
+
+
+
+
+Sample Output:
+Explored States:
+(0, 0)
+(0, 1)
+(0, 2)
+(1, 2)
+(2, 2)
+(2, 3)
+(3, 3)
+
+Shortest Path:
+(0, 0)
+(0, 1)
+(0, 2)
+(1, 2)
+(2, 2)
+(2, 3)
+(3, 3)
+
+Total Steps: 6
+
+

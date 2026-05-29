@@ -1,0 +1,106 @@
+Code:
+# DFS using recursion
+
+graph = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices
+for i in range(v):
+    vertex = input("Enter vertex name: ")
+    graph[vertex] = []
+
+# Accept number of edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges:")
+
+# Accept edges
+for i in range(e):
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+
+    graph[u].append(vtx)
+    graph[vtx].append(u)   # Undirected graph
+
+# Source and goal
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+
+visited = set()
+path = []
+
+# DFS Function
+def dfs(node):
+
+    visited.add(node)
+    path.append(node)
+
+    print(node, end=" ")
+
+    # Goal found
+    if node == goal:
+        return True
+
+    # Visit neighbors
+    for neighbor in graph[node]:
+
+        if neighbor not in visited:
+
+            if dfs(neighbor):
+                return True
+
+    # Backtracking
+    path.pop()
+
+    return False
+
+
+print("\nDFS Traversal Order:")
+
+# Call DFS
+found = dfs(source)
+
+# Display path
+if found:
+    print("\n\nPath from source to goal:")
+    print(" -> ".join(path))
+else:
+    print("\nGoal node not found.")
+
+
+Sample Output:
+Enter number of vertices: 5
+Enter vertex name: A
+Enter vertex name: B
+Enter vertex name: C
+Enter vertex name: D
+Enter vertex name: E
+
+Enter number of edges: 5
+
+Enter edges:
+Enter first vertex: A
+Enter second vertex: B
+
+Enter first vertex: A
+Enter second vertex: C
+
+Enter first vertex: B
+Enter second vertex: D
+
+Enter first vertex: C
+Enter second vertex: E
+
+Enter first vertex: D
+Enter second vertex: E
+
+Enter source node: A
+Enter goal node: E
+
+DFS Traversal Order:
+A B D E
+
+Path from source to goal:
+A -> B -> D -> E

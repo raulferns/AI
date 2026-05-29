@@ -1,0 +1,238 @@
+Design and implement the Depth First Search (DFS) algorithm for graph traversal. Accept a graph from the user using an adjacency list representation. The program should: 1. Accept vertices and edges as input. 2. Accept a source node and a goal node. 3. Perform DFS traversal using recursion or a stack. 4. Display the order of node visitation. 5. Find and display a path from the source node to the goal node. 6. Compare the traversal behavior of DFS with BFS. 7. Analyze the time and space complexity of DFS.
+
+
+# Depth First Search (DFS) using Adjacency List Representation
+# Covers:
+# 1. Graph input from user
+# 2. Directed or Undirected graph
+# 3. DFS Traversal using Recursion
+# 4. Path finding from source to goal
+# 5. Handling disconnected graphs
+# 6. Invalid inputs
+# 7. Comparison between DFS and BFS
+# 8. Complexity analysis
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+        self.vertices = vertices
+        self.directed = directed
+        self.graph = {i: [] for i in range(vertices)}
+
+    # Add edge
+    def add_edge(self, u, v):
+        self.graph[u].append(v)
+
+        # If graph is undirected
+        if not self.directed:
+            self.graph[v].append(u)
+
+    # Display adjacency list
+    def display_graph(self):
+        print("\nAdjacency List Representation:")
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # DFS Traversal and Path Finding
+    def dfs(self, source, goal):
+
+        visited = [False] * self.vertices
+        traversal_order = []
+        path = []
+
+        found = self.dfs_recursive(
+            source,
+            goal,
+            visited,
+            traversal_order,
+            path
+        )
+
+        # Display traversal order
+        print("\nDFS Traversal Order:")
+        print(" -> ".join(map(str, traversal_order)))
+
+        # Display path
+        if found:
+            print(f"\nPath from {source} to {goal}:")
+            print(" -> ".join(map(str, path)))
+        else:
+            print(f"\nNo path exists from {source} to {goal}")
+
+    # Recursive DFS function
+    def dfs_recursive(self, current, goal, visited, traversal_order, path):
+
+        visited[current] = True
+        traversal_order.append(current)
+        path.append(current)
+
+        # Goal found
+        if current == goal:
+            return True
+
+        # Visit neighbors
+        for neighbor in self.graph[current]:
+            if not visited[neighbor]:
+                if self.dfs_recursive(
+                    neighbor,
+                    goal,
+                    visited,
+                    traversal_order,
+                    path
+                ):
+                    return True
+
+        # Backtracking
+        path.pop()
+        return False
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== Depth First Search (DFS) =====")
+
+try:
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter edges (u v):")
+
+    for i in range(edges):
+        u, v = map(int, input(f"Edge {i + 1}: ").split())
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        g.add_edge(u, v)
+
+    # Display graph
+    g.display_graph()
+
+    # Source and Goal input
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # Perform DFS
+    g.dfs(source, goal)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- DFS vs BFS Comparison ---------------- #
+
+print("\n===== DFS vs BFS Comparison =====")
+
+print("""
+DFS (Depth First Search):
+-------------------------
+1. Explores as deep as possible before backtracking.
+2. Uses recursion or stack.
+3. May NOT give the shortest path.
+4. Requires less memory in many cases.
+5. Useful for:
+   - Cycle detection
+   - Topological sorting
+   - Maze solving
+   - Backtracking problems
+
+
+BFS (Breadth First Search):
+---------------------------
+1. Explores level-by-level.
+2. Uses a queue.
+3. ALWAYS gives shortest path in unweighted graphs.
+4. Usually requires more memory.
+5. Useful for:
+   - Shortest path problems
+   - Network broadcasting
+   - Web crawling
+""")
+
+
+# ---------------- COMPLEXITY ANALYSIS ---------------- #
+
+print("\n===== Complexity Analysis =====")
+
+print("""
+Time Complexity:
+----------------
+DFS visits every vertex and edge at most once.
+
+Time Complexity = O(V + E)
+
+Where:
+V = Number of vertices
+E = Number of edges
+
+
+Space Complexity:
+-----------------
+1. Visited array
+2. Recursive call stack
+
+Space Complexity = O(V)
+
+
+Shortest Path Property:
+-----------------------
+DFS does NOT guarantee the shortest path.
+
+Reason:
+DFS explores one branch completely before checking others.
+The first path found may not be the shortest.
+""")
+
+
+Example Input
+Enter number of vertices: 6
+Is the graph directed? (yes/no): no
+Enter number of edges: 7
+
+Enter edges (u v):
+Edge 1: 0 1
+Edge 2: 0 2
+Edge 3: 1 3
+Edge 4: 1 4
+Edge 5: 2 4
+Edge 6: 3 5
+Edge 7: 4 5
+
+Enter source node: 0
+Enter goal node: 5
+Example Output
+Adjacency List Representation:
+0 -> [1, 2]
+1 -> [0, 3, 4]
+2 -> [0, 4]
+3 -> [1, 5]
+4 -> [1, 2, 5]
+5 -> [3, 4]
+
+DFS Traversal Order:
+0 -> 1 -> 3 -> 5
+
+Path from 0 to 5:
+0 -> 1 -> 3 -> 5

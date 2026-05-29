@@ -1,0 +1,86 @@
+Experiment 9 Design and Evaluation of Heuristic Function
+
+# Heuristic Function Evaluation
+
+# Heuristic values
+heuristic = {
+    'A': 7,
+    'B': 6,
+    'C': 2,
+    'D': 1,
+    'E': 0
+}
+
+# Actual shortest path costs to goal
+actual_cost = {
+    'A': 8,
+    'B': 7,
+    'C': 4,
+    'D': 3,
+    'E': 0
+}
+
+# Graph with edge costs
+graph = {
+    'A': [('B', 2), ('C', 4)],
+    'B': [('D', 5)],
+    'C': [('D', 1), ('E', 7)],
+    'D': [('E', 3)],
+    'E': []
+}
+
+print("===== Checking Admissibility =====")
+
+admissible = True
+
+for node in heuristic:
+
+    print(f"{node}: h(n) = {heuristic[node]}, "
+          f"Actual Cost = {actual_cost[node]}")
+
+    if heuristic[node] > actual_cost[node]:
+        admissible = False
+
+if admissible:
+    print("\nHeuristic is Admissible")
+else:
+    print("\nHeuristic is NOT Admissible")
+
+
+print("\n===== Checking Consistency =====")
+
+consistent = True
+
+for node in graph:
+
+    for neighbor, cost in graph[node]:
+
+        if heuristic[node] > cost + heuristic[neighbor]:
+
+            consistent = False
+
+            print(f"Inconsistency found between "
+                  f"{node} and {neighbor}")
+
+if consistent:
+    print("Heuristic is Consistent")
+else:
+    print("Heuristic is NOT Consistent")
+
+
+
+Sample output:
+
+===== Checking Admissibility =====
+
+A: h(n) = 7, Actual Cost = 8
+B: h(n) = 6, Actual Cost = 7
+C: h(n) = 2, Actual Cost = 4
+D: h(n) = 1, Actual Cost = 3
+E: h(n) = 0, Actual Cost = 0
+
+Heuristic is Admissible
+
+===== Checking Consistency =====
+
+Heuristic is Consistent

@@ -1,0 +1,110 @@
+Code:
+from collections import deque
+
+# Create graph using adjacency list
+graph = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices
+for i in range(v):
+    vertex = input("Enter vertex name: ")
+    graph[vertex] = []
+
+# Accept number of edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges:")
+
+# Accept edges
+for i in range(e):
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+
+    graph[u].append(vtx)
+    graph[vtx].append(u)   # Undirected graph
+
+# Source and goal node
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+
+# BFS Function
+def bfs(graph, source, goal):
+
+    visited = set()
+    queue = deque([[source]])
+
+    print("\nBFS Traversal Order:")
+
+    while queue:
+
+        path = queue.popleft()
+        node = path[-1]
+
+        if node not in visited:
+
+            print(node, end=" ")
+            visited.add(node)
+
+            # Goal found
+            if node == goal:
+                return path
+
+            # Visit neighbors
+            for neighbor in graph[node]:
+                new_path = list(path)
+                new_path.append(neighbor)
+                queue.append(new_path)
+
+    return None
+
+
+# Call BFS
+result = bfs(graph, source, goal)
+
+# Display path
+if result:
+    print("\n\nPath from source to goal:")
+    print(" -> ".join(result))
+else:
+    print("\nGoal node not found.")
+
+
+
+
+
+Sample Output:
+Enter number of vertices: 5
+Enter vertex name: A
+Enter vertex name: B
+Enter vertex name: C
+Enter vertex name: D
+Enter vertex name: E
+
+Enter number of edges: 5
+
+Enter edges:
+Enter first vertex: A
+Enter second vertex: B
+
+Enter first vertex: A
+Enter second vertex: C
+
+Enter first vertex: B
+Enter second vertex: D
+
+Enter first vertex: C
+Enter second vertex: E
+
+Enter first vertex: D
+Enter second vertex: E
+
+Enter source node: A
+Enter goal node: E
+
+BFS Traversal Order:
+A B C D E
+
+Path from source to goal:
+A -> C -> E

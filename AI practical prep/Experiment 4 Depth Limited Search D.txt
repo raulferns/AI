@@ -1,0 +1,119 @@
+Experiment 4 Depth Limited Search DLS
+
+# Depth Limited Search (DLS)
+
+graph = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices
+for i in range(v):
+    vertex = input("Enter vertex name: ")
+    graph[vertex] = []
+
+# Accept number of edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges:")
+
+# Accept edges
+for i in range(e):
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+
+    graph[u].append(vtx)
+    graph[vtx].append(u)   # Undirected graph
+
+# Source, goal and limit
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+limit = int(input("Enter depth limit: "))
+
+visited_order = []
+path = []
+
+# DLS Function
+def dls(node, goal, limit, visited):
+
+    visited.add(node)
+    visited_order.append(node)
+    path.append(node)
+
+    # Goal found
+    if node == goal:
+        return True
+
+    # Depth limit reached
+    if limit <= 0:
+        path.pop()
+        return False
+
+    # Visit neighbors
+    for neighbor in graph[node]:
+
+        if neighbor not in visited:
+
+            if dls(neighbor, goal, limit - 1, visited):
+                return True
+
+    # Backtracking
+    path.pop()
+    return False
+
+
+visited = set()
+
+# Call DLS
+found = dls(source, goal, limit, visited)
+
+# Display traversal
+print("\nNodes Visited:")
+print(" -> ".join(visited_order))
+
+# Display result
+if found:
+    print("\nGoal node found within depth limit.")
+    print("Path:")
+    print(" -> ".join(path))
+else:
+    print("\nGoal node NOT found within depth limit.")
+
+
+Output:
+
+Enter number of vertices: 5
+Enter vertex name: A
+Enter vertex name: B
+Enter vertex name: C
+Enter vertex name: D
+Enter vertex name: E
+
+Enter number of edges: 5
+
+Enter edges:
+Enter first vertex: A
+Enter second vertex: B
+
+Enter first vertex: A
+Enter second vertex: C
+
+Enter first vertex: B
+Enter second vertex: D
+
+Enter first vertex: C
+Enter second vertex: E
+
+Enter first vertex: D
+Enter second vertex: E
+
+Enter source node: A
+Enter goal node: E
+Enter depth limit: 2
+
+Nodes Visited:
+A -> B -> D -> C -> E
+
+Goal node found within depth limit.
+Path:
+A -> C -> E

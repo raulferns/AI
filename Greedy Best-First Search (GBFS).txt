@@ -1,0 +1,340 @@
+Design and implement the Greedy Best-First Search (GBFS) algorithm for finding a path between two nodes in a graph. Accept the graph and heuristic values from the user, display the order of node expansion, and determine the path from the source node to the goal node.
+
+# Greedy Best-First Search (GBFS) using Adjacency List Representation
+# Covers:
+# 1. Graph input from user
+# 2. Directed or Undirected graph
+# 3. Heuristic value input
+# 4. GBFS traversal using Priority Queue
+# 5. Display node expansion order
+# 6. Find path from source to goal
+# 7. Handle disconnected graphs
+# 8. Handle cycles
+# 9. Invalid input handling
+# 10. Complexity analysis
+
+
+import heapq
+
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+        self.vertices = vertices
+        self.directed = directed
+
+        # Adjacency List
+        self.graph = {i: [] for i in range(vertices)}
+
+        # Heuristic values
+        self.heuristic = {}
+
+    # Add edge
+    def add_edge(self, u, v):
+
+        self.graph[u].append(v)
+
+        # Undirected graph
+        if not self.directed:
+            self.graph[v].append(u)
+
+    # Set heuristic value
+    def set_heuristic(self, node, value):
+        self.heuristic[node] = value
+
+    # Display graph
+    def display_graph(self):
+
+        print("\nAdjacency List Representation:")
+
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # Display heuristic values
+    def display_heuristics(self):
+
+        print("\nHeuristic Values:")
+
+        for node in self.heuristic:
+            print(f"h({node}) = {self.heuristic[node]}")
+
+    # Greedy Best-First Search
+    def greedy_best_first_search(self, source, goal):
+
+        visited = set()
+
+        # Priority Queue
+        # (heuristic, current_node)
+        priority_queue = []
+
+        # Parent tracking for path reconstruction
+        parent = {}
+
+        # Node expansion order
+        expansion_order = []
+
+        # Push source node
+        heapq.heappush(
+            priority_queue,
+            (self.heuristic[source], source)
+        )
+
+        parent[source] = -1
+
+        while priority_queue:
+
+            # Get node with smallest heuristic value
+            h_value, current = heapq.heappop(priority_queue)
+
+            # Skip if already visited
+            if current in visited:
+                continue
+
+            visited.add(current)
+            expansion_order.append(current)
+
+            # Goal found
+            if current == goal:
+                break
+
+            # Explore neighbors
+            for neighbor in self.graph[current]:
+
+                if neighbor not in visited:
+
+                    heapq.heappush(
+                        priority_queue,
+                        (self.heuristic[neighbor], neighbor)
+                    )
+
+                    # Store parent only once
+                    if neighbor not in parent:
+                        parent[neighbor] = current
+
+        # Display expansion order
+        print("\nOrder of Node Expansion:")
+        print(" -> ".join(map(str, expansion_order)))
+
+        # Goal not found
+        if goal not in visited:
+            print(f"\nGoal node {goal} NOT reachable from source node {source}")
+            return
+
+        # Reconstruct path
+        path = []
+        node = goal
+
+        while node != -1:
+            path.append(node)
+            node = parent[node]
+
+        path.reverse()
+
+        # Display path
+        print(f"\nPath from {source} to {goal}:")
+        print(" -> ".join(map(str, path)))
+
+        print(f"\nTotal Nodes Expanded: {len(expansion_order)}")
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== Greedy Best-First Search (GBFS) =====")
+
+try:
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter edges (u v):")
+
+    for i in range(edges):
+
+        u, v = map(int, input(f"Edge {i + 1}: ").split())
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        g.add_edge(u, v)
+
+    # Display graph
+    g.display_graph()
+
+    # Heuristic values
+    print("\nEnter heuristic values for each node:")
+
+    for node in range(vertices):
+
+        h = int(input(f"h({node}) = "))
+
+        g.set_heuristic(node, h)
+
+    # Display heuristics
+    g.display_heuristics()
+
+    # Source and Goal
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    # Validation
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # Perform GBFS
+    g.greedy_best_first_search(source, goal)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- THEORY & ANALYSIS ---------------- #
+
+print("\n===== Greedy Best-First Search Analysis =====")
+
+print("""
+Greedy Best-First Search (GBFS):
+--------------------------------
+GBFS selects the node with the smallest heuristic value h(n).
+
+It uses:
+- Priority Queue
+- Heuristic Function
+
+
+How GBFS Works:
+---------------
+1. Start from source node.
+2. Expand the node with lowest heuristic value.
+3. Continue until goal is found.
+
+
+Advantages:
+------------
+✔ Faster in many cases
+✔ Uses heuristic guidance
+✔ Good for pathfinding problems
+
+
+Disadvantages:
+---------------
+✘ Does NOT guarantee shortest path
+✘ Can get trapped in local optimum
+✘ Performance depends heavily on heuristic quality
+
+
+Completeness:
+--------------
+- Complete in finite graphs with visited tracking.
+
+
+Optimality:
+------------
+- NOT optimal.
+- May not return shortest path.
+
+
+Time Complexity:
+----------------
+Worst Case = O(V log V)
+
+Where:
+V = Number of vertices
+
+Reason:
+Priority queue operations require log(V).
+
+
+Space Complexity:
+-----------------
+O(V)
+
+Reason:
+Stores:
+- Visited set
+- Priority queue
+- Parent map
+""")
+
+
+# ---------------- SPECIAL CASES HANDLED ---------------- #
+
+print("\n===== Special Cases Handled =====")
+
+print("""
+✔ Directed Graph
+✔ Undirected Graph
+✔ Cyclic Graphs
+✔ Disconnected Graphs
+✔ Invalid Vertex Input
+✔ Source Equals Goal
+✔ Empty Edge Set
+✔ Duplicate Heuristic Values
+✔ Goal Not Reachable
+✔ Large Graphs
+""")
+
+
+Example Input
+Enter number of vertices: 6
+Is the graph directed? (yes/no): no
+Enter number of edges: 7
+
+Enter edges (u v):
+Edge 1: 0 1
+Edge 2: 0 2
+Edge 3: 1 3
+Edge 4: 1 4
+Edge 5: 2 4
+Edge 6: 3 5
+Edge 7: 4 5
+
+Enter heuristic values for each node:
+h(0) = 10
+h(1) = 8
+h(2) = 6
+h(3) = 4
+h(4) = 2
+h(5) = 0
+
+Enter source node: 0
+Enter goal node: 5
+Example Output
+Adjacency List Representation:
+0 -> [1, 2]
+1 -> [0, 3, 4]
+2 -> [0, 4]
+3 -> [1, 5]
+4 -> [1, 2, 5]
+5 -> [3, 4]
+
+Heuristic Values:
+h(0) = 10
+h(1) = 8
+h(2) = 6
+h(3) = 4
+h(4) = 2
+h(5) = 0
+
+Order of Node Expansion:
+0 -> 2 -> 4 -> 5
+
+Path from 0 to 5:
+0 -> 2 -> 4 -> 5

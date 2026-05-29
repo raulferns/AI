@@ -1,0 +1,48 @@
+# PEAS Analysis for Autonomous Vehicle
+
+print("===== PEAS Analysis of Autonomous Vehicle =====\n")
+
+performance = [
+    "Safe driving",
+    "Avoid accidents",
+    "Reach destination quickly",
+    "Follow traffic rules"
+]
+
+environment = [
+    "Roads",
+    "Traffic signals",
+    "Vehicles",
+    "Pedestrians",
+    "Weather"
+]
+
+actuators = [
+    "Steering",
+    "Brake",
+    "Accelerator",
+    "Horn"
+]
+
+sensors = [
+    "Camera",
+    "GPS",
+    "Radar",
+    "Lidar"
+]
+
+print("Performance Measure:")
+for p in performance:
+    print("-", p)
+
+print("\nEnvironment:")
+for e in environment:
+    print("-", e)
+
+print("\nActuators:")
+for a in actuators:
+    print("-", a)
+
+print("\nSensors:")
+for s in sensors:
+    print("-", s)

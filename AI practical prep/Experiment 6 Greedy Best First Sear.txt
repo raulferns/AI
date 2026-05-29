@@ -1,0 +1,140 @@
+Experiment 6 Greedy Best First Search GBFS
+
+from queue import PriorityQueue
+
+# Graph with connections
+graph = {}
+
+# Heuristic values
+heuristic = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices and heuristic values
+for i in range(v):
+
+    vertex = input("Enter vertex name: ")
+    h = int(input(f"Enter heuristic value for {vertex}: "))
+
+    graph[vertex] = []
+    heuristic[vertex] = h
+
+# Accept edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges:")
+
+for i in range(e):
+
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+
+    graph[u].append(vtx)
+    graph[vtx].append(u)
+
+# Source and Goal
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+
+# GBFS Function
+def gbfs(source, goal):
+
+    visited = set()
+
+    pq = PriorityQueue()
+
+    # (heuristic, node, path)
+    pq.put((heuristic[source], source, [source]))
+
+    print("\nNode Expansion Order:")
+
+    while not pq.empty():
+
+        h, current, path = pq.get()
+
+        if current not in visited:
+
+            print(current, end=" ")
+
+            visited.add(current)
+
+            # Goal found
+            if current == goal:
+                return path
+
+            # Visit neighbors
+            for neighbor in graph[current]:
+
+                if neighbor not in visited:
+
+                    pq.put((
+                        heuristic[neighbor],
+                        neighbor,
+                        path + [neighbor]
+                    ))
+
+    return None
+
+
+# Call GBFS
+result = gbfs(source, goal)
+
+# Display result
+if result:
+
+    print("\n\nPath Found:")
+    print(" -> ".join(result))
+
+else:
+    print("\nGoal node not found.")
+
+
+
+
+Sample output:
+
+Enter number of vertices: 5
+
+Enter vertex name: A
+Enter heuristic value for A: 10
+
+Enter vertex name: B
+Enter heuristic value for B: 8
+
+Enter vertex name: C
+Enter heuristic value for C: 5
+
+Enter vertex name: D
+Enter heuristic value for D: 3
+
+Enter vertex name: E
+Enter heuristic value for E: 0
+
+Enter number of edges: 5
+
+Enter edges:
+Enter first vertex: A
+Enter second vertex: B
+
+Enter first vertex: A
+Enter second vertex: C
+
+Enter first vertex: B
+Enter second vertex: D
+
+Enter first vertex: C
+Enter second vertex: E
+
+Enter first vertex: D
+Enter second vertex: E
+
+Enter source node: A
+Enter goal node: E
+
+Node Expansion Order:
+A C E
+
+Path Found:
+A -> C -> E
+

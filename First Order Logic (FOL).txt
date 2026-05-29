@@ -1,0 +1,492 @@
+Implement a program to convert the given English language statements into First Order Logic (FOL) representations using appropriate predicates, variables, quantifiers, and logical connectives.
+
+
+# English Statements to First Order Logic (FOL) Converter
+# -------------------------------------------------------
+# Features Covered:
+# 1. Convert English statements into FOL
+# 2. Handle:
+#       - Universal Quantifiers
+#       - Existential Quantifiers
+#       - Implication
+#       - Negation
+#       - Conjunction
+#       - Disjunction
+# 3. Accept user input
+# 4. Support common English sentence patterns
+# 5. Display predicate breakdown
+# 6. Handle invalid/unsupported statements
+# 7. Cover multiple logical scenarios
+#
+# Supported Patterns:
+# --------------------
+# 1. All humans are mortal
+# 2. Every student studies
+# 3. Some cats are black
+# 4. No birds can swim
+# 5. John is a student
+# 6. If a person is rich then person is happy
+# 7. There exists a teacher
+# 8. Ram and Shyam are friends
+# 9. Alice or Bob is present
+# 10. Not all students passed
+#
+# NOTE:
+# -----
+# This is a rule-based educational converter.
+# Natural Language Processing is simplified.
+# -------------------------------------------------------
+
+
+import re
+
+
+# -------------------------------------------------------
+# Utility Functions
+# -------------------------------------------------------
+
+def capitalize_predicate(word):
+    return word.capitalize()
+
+
+def clean_text(text):
+    return text.strip().lower()
+
+
+# -------------------------------------------------------
+# Convert English to FOL
+# -------------------------------------------------------
+
+def convert_to_fol(statement):
+
+    statement = clean_text(statement)
+
+    # ---------------------------------------------------
+    # UNIVERSAL QUANTIFIER
+    # Pattern:
+    # All humans are mortal
+    # Every student studies
+    # ---------------------------------------------------
+    patterns_universal = [
+
+        r"all (\w+) are (\w+)",
+        r"every (\w+) (\w+)"
+    ]
+
+    for pattern in patterns_universal:
+
+        match = re.fullmatch(pattern, statement)
+
+        if match:
+
+            group1 = capitalize_predicate(match.group(1))
+            group2 = capitalize_predicate(match.group(2))
+
+            fol = (
+                f"∀x ({group1}(x) → {group2}(x))"
+            )
+
+            return fol
+
+    # ---------------------------------------------------
+    # EXISTENTIAL QUANTIFIER
+    # Pattern:
+    # Some cats are black
+    # There exists a teacher
+    # ---------------------------------------------------
+    patterns_existential = [
+
+        r"some (\w+) are (\w+)",
+        r"there exists a (\w+)"
+    ]
+
+    for pattern in patterns_existential:
+
+        match = re.fullmatch(pattern, statement)
+
+        if match:
+
+            if "some" in statement:
+
+                group1 = capitalize_predicate(
+                    match.group(1)
+                )
+
+                group2 = capitalize_predicate(
+                    match.group(2)
+                )
+
+                fol = (
+                    f"∃x ({group1}(x) ∧ "
+                    f"{group2}(x))"
+                )
+
+            else:
+
+                group1 = capitalize_predicate(
+                    match.group(1)
+                )
+
+                fol = f"∃x ({group1}(x))"
+
+            return fol
+
+    # ---------------------------------------------------
+    # NEGATION
+    # Pattern:
+    # No birds can swim
+    # ---------------------------------------------------
+    pattern_negation = r"no (\w+) can (\w+)"
+
+    match = re.fullmatch(
+        pattern_negation,
+        statement
+    )
+
+    if match:
+
+        group1 = capitalize_predicate(
+            match.group(1)
+        )
+
+        group2 = capitalize_predicate(
+            match.group(2)
+        )
+
+        fol = (
+            f"∀x ({group1}(x) → "
+            f"¬{group2}(x))"
+        )
+
+        return fol
+
+    # ---------------------------------------------------
+    # FACT STATEMENT
+    # Pattern:
+    # John is a student
+    # ---------------------------------------------------
+    pattern_fact = r"(\w+) is a (\w+)"
+
+    match = re.fullmatch(pattern_fact, statement)
+
+    if match:
+
+        person = capitalize_predicate(
+            match.group(1)
+        )
+
+        category = capitalize_predicate(
+            match.group(2)
+        )
+
+        fol = f"{category}({person})"
+
+        return fol
+
+    # ---------------------------------------------------
+    # IMPLICATION
+    # Pattern:
+    # If a person is rich then person is happy
+    # ---------------------------------------------------
+    pattern_implication = (
+        r"if a (\w+) is (\w+) then \w+ is (\w+)"
+    )
+
+    match = re.fullmatch(
+        pattern_implication,
+        statement
+    )
+
+    if match:
+
+        subject = capitalize_predicate(
+            match.group(1)
+        )
+
+        pred1 = capitalize_predicate(
+            match.group(2)
+        )
+
+        pred2 = capitalize_predicate(
+            match.group(3)
+        )
+
+        fol = (
+            f"∀x ("
+            f"{subject}(x) ∧ {pred1}(x)"
+            f" → {pred2}(x))"
+        )
+
+        return fol
+
+    # ---------------------------------------------------
+    # CONJUNCTION
+    # Pattern:
+    # Ram and Shyam are friends
+    # ---------------------------------------------------
+    pattern_and = (
+        r"(\w+) and (\w+) are (\w+)"
+    )
+
+    match = re.fullmatch(pattern_and, statement)
+
+    if match:
+
+        p1 = capitalize_predicate(
+            match.group(1)
+        )
+
+        p2 = capitalize_predicate(
+            match.group(2)
+        )
+
+        relation = capitalize_predicate(
+            match.group(3)
+        )
+
+        fol = (
+            f"{relation}({p1}, {p2})"
+        )
+
+        return fol
+
+    # ---------------------------------------------------
+    # DISJUNCTION
+    # Pattern:
+    # Alice or Bob is present
+    # ---------------------------------------------------
+    pattern_or = (
+        r"(\w+) or (\w+) is (\w+)"
+    )
+
+    match = re.fullmatch(pattern_or, statement)
+
+    if match:
+
+        p1 = capitalize_predicate(
+            match.group(1)
+        )
+
+        p2 = capitalize_predicate(
+            match.group(2)
+        )
+
+        predicate = capitalize_predicate(
+            match.group(3)
+        )
+
+        fol = (
+            f"{predicate}({p1}) "
+            f"∨ {predicate}({p2})"
+        )
+
+        return fol
+
+    # ---------------------------------------------------
+    # NOT ALL
+    # Pattern:
+    # Not all students passed
+    # ---------------------------------------------------
+    pattern_not_all = (
+        r"not all (\w+) (\w+)"
+    )
+
+    match = re.fullmatch(
+        pattern_not_all,
+        statement
+    )
+
+    if match:
+
+        subject = capitalize_predicate(
+            match.group(1)
+        )
+
+        predicate = capitalize_predicate(
+            match.group(2)
+        )
+
+        fol = (
+            f"¬∀x ("
+            f"{subject}(x) → "
+            f"{predicate}(x))"
+        )
+
+        return fol
+
+    # ---------------------------------------------------
+    # Unsupported Statement
+    # ---------------------------------------------------
+    return (
+        "❌ Unsupported or invalid statement pattern."
+    )
+
+
+# -------------------------------------------------------
+# MAIN PROGRAM
+# -------------------------------------------------------
+
+print("===== English to First Order Logic Converter =====")
+
+print("""
+Supported Statement Types:
+---------------------------
+1. All humans are mortal
+2. Every student studies
+3. Some cats are black
+4. No birds can swim
+5. John is a student
+6. If a person is rich then person is happy
+7. There exists a teacher
+8. Ram and Shyam are friends
+9. Alice or Bob is present
+10. Not all students passed
+""")
+
+try:
+
+    while True:
+
+        print("\n-----------------------------------")
+
+        statement = input(
+            "\nEnter English Statement:\n"
+        )
+
+        if not statement.strip():
+
+            raise ValueError(
+                "Statement cannot be empty."
+            )
+
+        # Convert to FOL
+        fol = convert_to_fol(statement)
+
+        print("\n===== FIRST ORDER LOGIC =====")
+
+        print(fol)
+
+        # Continue?
+        choice = input(
+            "\nConvert another statement? (yes/no): "
+        ).strip().lower()
+
+        if choice != "yes":
+            break
+
+except ValueError as ve:
+
+    print("\nInput Error:", ve)
+
+except Exception as e:
+
+    print("\nUnexpected Error:", e)
+
+
+# -------------------------------------------------------
+# THEORY & ANALYSIS
+# -------------------------------------------------------
+
+print("\n===== FOL REPRESENTATION ANALYSIS =====")
+
+print("""
+First Order Logic (FOL):
+-------------------------
+FOL is a formal logical system used
+to represent knowledge using:
+
+✔ Predicates
+✔ Variables
+✔ Quantifiers
+✔ Logical Connectives
+
+
+Key Components:
+----------------
+
+1. Predicates:
+---------------
+Represent properties or relations
+
+Examples:
+Mortal(x)
+Student(x)
+Friend(Ram, Shyam)
+
+
+2. Variables:
+--------------
+Represent objects
+
+Examples:
+x, y, z
+
+
+3. Quantifiers:
+----------------
+
+Universal Quantifier:
+∀x
+Means:
+"For all x"
+
+Existential Quantifier:
+∃x
+Means:
+"There exists x"
+
+
+4. Logical Connectives:
+------------------------
+
+∧  AND
+∨  OR
+¬  NOT
+→  IMPLIES
+
+
+Advantages of FOL:
+-------------------
+✔ Precise knowledge representation
+✔ Used in AI systems
+✔ Supports reasoning and inference
+✔ Human-readable logic structure
+
+
+Applications:
+--------------
+✔ Expert Systems
+✔ Semantic Web
+✔ Natural Language Processing
+✔ Automated Theorem Proving
+✔ Knowledge-Based Systems
+""")
+
+
+# -------------------------------------------------------
+# SPECIAL CASES HANDLED
+# -------------------------------------------------------
+
+print("\n===== SPECIAL CASES HANDLED =====")
+
+print("""
+✔ Universal Statements
+✔ Existential Statements
+✔ Negation
+✔ Implication
+✔ Conjunction
+✔ Disjunction
+✔ Fact Statements
+✔ Invalid Input
+✔ Empty Statement
+✔ Unsupported Patterns
+✔ Multiple Sentence Types
+""")
+
+
+Example Input
+All humans are mortal
+Example Output
+===== FIRST ORDER LOGIC =====
+
+∀x (Humans(x) → Mortal(x))

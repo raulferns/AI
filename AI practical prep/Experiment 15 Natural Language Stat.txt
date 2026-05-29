@@ -1,0 +1,38 @@
+Experiment 15 Natural Language Statements to First Order Logic
+
+
+
+# Natural Language to FOL Conversion
+
+print("===== First Order Logic Conversion =====\n")
+
+statements = {
+
+    "Every student likes some subject":
+    "∀x (Student(x) → ∃y (Subject(y) ∧ Likes(x,y)))",
+
+    "Some students do not like Mathematics":
+    "∃x (Student(x) ∧ ¬Likes(x, Mathematics))",
+
+    "Every student who studies hard passes the exam":
+    "∀x ((Student(x) ∧ StudiesHard(x)) → PassesExam(x))",
+
+    "Anyone who passes the exam receives a certificate":
+    "∀x (PassesExam(x) → ReceivesCertificate(x))",
+
+    "Riya studies hard":
+    "StudiesHard(Riya)",
+
+    "Riya is a student":
+    "Student(Riya)"
+}
+
+for english, fol in statements.items():
+
+    print("English Statement:")
+    print(english)
+
+    print("FOL Representation:")
+    print(fol)
+
+    print()

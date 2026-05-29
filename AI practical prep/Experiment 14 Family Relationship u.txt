@@ -1,0 +1,70 @@
+Experiment 14 Family Relationship using First Order Logic 
+
+# Family Relationship using FOL
+
+print("===== Family Relationship Representation =====\n")
+
+# Facts
+parent = [
+    ("Rahul", "Priya"),
+    ("Priya", "Anaya"),
+    ("Suresh", "Rahul"),
+    ("Meena", "Priya")
+]
+
+male = ["Rahul", "Suresh"]
+female = ["Priya", "Anaya", "Meena"]
+
+# Display Parent Relationships
+print("Parent Relationships:")
+
+for p in parent:
+    print(f"Parent({p[0]}, {p[1]})")
+
+print()
+
+# Child Relationship
+print("Child Relationships:")
+
+for p in parent:
+    print(f"Child({p[1]}, {p[0]})")
+
+print()
+
+# Grandfather Relationship
+print("Grandfather Relationships:")
+
+for p1 in parent:
+    for p2 in parent:
+
+        if p1[1] == p2[0] and p1[0] in male:
+
+            print(f"Grandfather({p1[0]}, {p2[1]})")
+
+print()
+
+# Grandmother Relationship
+print("Grandmother Relationships:")
+
+for p1 in parent:
+    for p2 in parent:
+
+        if p1[1] == p2[0] and p1[0] not in male:
+
+            print(f"Grandmother({p1[0]}, {p2[1]})")
+
+print()
+
+# Sibling Relationship
+print("Sibling Relationships:")
+
+for p1 in parent:
+    for p2 in parent:
+
+        if p1[0] == p2[0] and p1[1] != p2[1]:
+
+            print(f"Sibling({p1[1]}, {p2[1]})")
+
+
+
+

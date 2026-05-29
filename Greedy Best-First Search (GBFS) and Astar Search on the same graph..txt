@@ -1,0 +1,601 @@
+Implement Greedy Best-First Search (GBFS) and A* Search on the same graph. Compare their performance in terms of path cost, nodes expanded, execution steps, and optimality of the solution.
+
+# Comparison of Greedy Best-First Search (GBFS) and A* Search
+# ------------------------------------------------------------
+# Features Covered:
+# 1. Accept weighted graph from user
+# 2. Accept heuristic values
+# 3. Perform GBFS and A* on SAME graph
+# 4. Display:
+#       - Node expansion order
+#       - Solution path
+#       - Path cost
+#       - Nodes expanded
+# 5. Compare performance
+# 6. Handle:
+#       - Directed/Undirected graphs
+#       - Cyclic graphs
+#       - Disconnected graphs
+#       - Invalid inputs
+#       - Multiple paths
+#       - Source = Goal
+# 7. Complexity Analysis
+# ------------------------------------------------------------
+
+
+import heapq
+
+
+class Graph:
+
+    def __init__(self, vertices, directed=False):
+
+        self.vertices = vertices
+        self.directed = directed
+
+        # Weighted adjacency list
+        # node -> [(neighbor, cost)]
+        self.graph = {i: [] for i in range(vertices)}
+
+        # Heuristic values
+        self.heuristic = {}
+
+    # Add edge
+    def add_edge(self, u, v, cost):
+
+        self.graph[u].append((v, cost))
+
+        if not self.directed:
+            self.graph[v].append((u, cost))
+
+    # Set heuristic
+    def set_heuristic(self, node, value):
+        self.heuristic[node] = value
+
+    # Display graph
+    def display_graph(self):
+
+        print("\nWeighted Adjacency List:")
+
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # Display heuristics
+    def display_heuristics(self):
+
+        print("\nHeuristic Values:")
+
+        for node in self.heuristic:
+            print(f"h({node}) = {self.heuristic[node]}")
+
+    # --------------------------------------------------------
+    # GREEDY BEST-FIRST SEARCH
+    # --------------------------------------------------------
+    def gbfs(self, source, goal):
+
+        visited = set()
+
+        # (heuristic, current_node)
+        pq = []
+
+        heapq.heappush(
+            pq,
+            (self.heuristic[source], source)
+        )
+
+        parent = {source: -1}
+
+        expansion_order = []
+
+        total_cost = 0
+
+        while pq:
+
+            h, current = heapq.heappop(pq)
+
+            if current in visited:
+                continue
+
+            visited.add(current)
+            expansion_order.append(current)
+
+            # Goal found
+            if current == goal:
+                break
+
+            # Explore neighbors
+            for neighbor, cost in self.graph[current]:
+
+                if neighbor not in visited:
+
+                    heapq.heappush(
+                        pq,
+                        (self.heuristic[neighbor], neighbor)
+                    )
+
+                    # Store first discovered parent
+                    if neighbor not in parent:
+                        parent[neighbor] = current
+
+        # Goal not reachable
+        if goal not in visited:
+
+            return {
+                "found": False
+            }
+
+        # Reconstruct path
+        path = []
+
+        node = goal
+
+        while node != -1:
+            path.append(node)
+            node = parent[node]
+
+        path.reverse()
+
+        # Calculate path cost
+        for i in range(len(path) - 1):
+
+            u = path[i]
+            v = path[i + 1]
+
+            for neighbor, cost in self.graph[u]:
+
+                if neighbor == v:
+                    total_cost += cost
+                    break
+
+        return {
+            "found": True,
+            "path": path,
+            "cost": total_cost,
+            "expanded": len(expansion_order),
+            "order": expansion_order
+        }
+
+    # --------------------------------------------------------
+    # A* SEARCH
+    # --------------------------------------------------------
+    def a_star(self, source, goal):
+
+        # (f(n), g(n), current_node)
+        pq = []
+
+        g_cost = {i: float('inf') for i in range(self.vertices)}
+
+        g_cost[source] = 0
+
+        heapq.heappush(
+            pq,
+            (
+                self.heuristic[source],
+                0,
+                source
+            )
+        )
+
+        parent = {source: -1}
+
+        visited = set()
+
+        expansion_order = []
+
+        while pq:
+
+            f, current_g, current = heapq.heappop(pq)
+
+            if current in visited:
+                continue
+
+            visited.add(current)
+
+            expansion_order.append(current)
+
+            # Goal found
+            if current == goal:
+                break
+
+            # Explore neighbors
+            for neighbor, edge_cost in self.graph[current]:
+
+                tentative_g = g_cost[current] + edge_cost
+
+                if tentative_g < g_cost[neighbor]:
+
+                    g_cost[neighbor] = tentative_g
+
+                    total_f = (
+                        tentative_g +
+                        self.heuristic[neighbor]
+                    )
+
+                    heapq.heappush(
+                        pq,
+                        (
+                            total_f,
+                            tentative_g,
+                            neighbor
+                        )
+                    )
+
+                    parent[neighbor] = current
+
+        # Goal not reachable
+        if goal not in visited:
+
+            return {
+                "found": False
+            }
+
+        # Reconstruct path
+        path = []
+
+        node = goal
+
+        while node != -1:
+            path.append(node)
+            node = parent[node]
+
+        path.reverse()
+
+        return {
+            "found": True,
+            "path": path,
+            "cost": g_cost[goal],
+            "expanded": len(expansion_order),
+            "order": expansion_order
+        }
+
+
+# ------------------------------------------------------------
+# MAIN PROGRAM
+# ------------------------------------------------------------
+
+print("===== GBFS vs A* Search Comparison =====")
+
+try:
+
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError(
+            "Number of vertices must be positive."
+        )
+
+    graph_type = input(
+        "Is the graph directed? (yes/no): "
+    ).strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError(
+            "Number of edges cannot be negative."
+        )
+
+    print("\nEnter weighted edges (u v cost):")
+
+    for i in range(edges):
+
+        u, v, cost = map(
+            int,
+            input(f"Edge {i + 1}: ").split()
+        )
+
+        # Validation
+        if (
+            u < 0 or u >= vertices or
+            v < 0 or v >= vertices
+        ):
+            raise ValueError(
+                "Invalid vertex number."
+            )
+
+        if cost < 0:
+            raise ValueError(
+                "Negative edge costs not allowed."
+            )
+
+        g.add_edge(u, v, cost)
+
+    # Display graph
+    g.display_graph()
+
+    # Heuristics
+    print("\nEnter heuristic values:")
+
+    for node in range(vertices):
+
+        h = int(input(f"h({node}) = "))
+
+        if h < 0:
+            raise ValueError(
+                "Heuristic cannot be negative."
+            )
+
+        g.set_heuristic(node, h)
+
+    # Display heuristics
+    g.display_heuristics()
+
+    # Source and Goal
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    # Validation
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # --------------------------------------------------------
+    # RUN GBFS
+    # --------------------------------------------------------
+    gbfs_result = g.gbfs(source, goal)
+
+    # --------------------------------------------------------
+    # RUN A*
+    # --------------------------------------------------------
+    astar_result = g.a_star(source, goal)
+
+    # --------------------------------------------------------
+    # DISPLAY RESULTS
+    # --------------------------------------------------------
+
+    print("\n================================================")
+    print("        GREEDY BEST-FIRST SEARCH (GBFS)")
+    print("================================================")
+
+    if gbfs_result["found"]:
+
+        print("\nExpansion Order:")
+        print(" -> ".join(map(str, gbfs_result["order"])))
+
+        print("\nPath:")
+        print(" -> ".join(map(str, gbfs_result["path"])))
+
+        print(f"\nPath Cost = {gbfs_result['cost']}")
+
+        print(
+            f"Nodes Expanded = "
+            f"{gbfs_result['expanded']}"
+        )
+
+    else:
+        print("\nGoal NOT reachable using GBFS.")
+
+    # --------------------------------------------------------
+
+    print("\n================================================")
+    print("                A* SEARCH")
+    print("================================================")
+
+    if astar_result["found"]:
+
+        print("\nExpansion Order:")
+        print(" -> ".join(map(str, astar_result["order"])))
+
+        print("\nPath:")
+        print(" -> ".join(map(str, astar_result["path"])))
+
+        print(f"\nOptimal Path Cost = {astar_result['cost']}")
+
+        print(
+            f"Nodes Expanded = "
+            f"{astar_result['expanded']}"
+        )
+
+    else:
+        print("\nGoal NOT reachable using A*.")
+
+    # --------------------------------------------------------
+    # COMPARISON TABLE
+    # --------------------------------------------------------
+
+    print("\n================================================")
+    print("              PERFORMANCE COMPARISON")
+    print("================================================")
+
+    print(f"""
+1. Path Cost:
+--------------
+GBFS : {
+    gbfs_result['cost']
+    if gbfs_result['found']
+    else 'Not Found'
+}
+
+A*   : {
+    astar_result['cost']
+    if astar_result['found']
+    else 'Not Found'
+}
+
+
+2. Nodes Expanded:
+-------------------
+GBFS : {
+    gbfs_result['expanded']
+    if gbfs_result['found']
+    else 'N/A'
+}
+
+A*   : {
+    astar_result['expanded']
+    if astar_result['found']
+    else 'N/A'
+}
+
+
+3. Optimality:
+---------------
+GBFS : NOT guaranteed optimal
+
+A*   : GUARANTEED optimal
+       (if heuristic is admissible)
+
+
+4. Search Strategy:
+--------------------
+GBFS :
+- Chooses node with smallest heuristic h(n)
+- Ignores actual path cost
+
+A* :
+- Uses f(n) = g(n) + h(n)
+- Considers both:
+    actual cost + estimated cost
+
+
+5. Memory Usage:
+-----------------
+GBFS : Moderate
+
+A*   : Higher than GBFS
+       due to cost tracking
+
+
+6. Best Use Case:
+------------------
+GBFS :
+- Faster approximate solutions
+
+A* :
+- Optimal shortest path finding
+""")
+
+except ValueError as ve:
+
+    print("\nInput Error:", ve)
+
+except Exception as e:
+
+    print("\nUnexpected Error:", e)
+
+
+# ------------------------------------------------------------
+# COMPLEXITY ANALYSIS
+# ------------------------------------------------------------
+
+print("\n===== COMPLEXITY ANALYSIS =====")
+
+print("""
+Greedy Best-First Search (GBFS):
+--------------------------------
+Time Complexity:
+Worst Case = O(V log V)
+
+Space Complexity:
+O(V)
+
+Reason:
+Priority queue + visited set
+
+
+A* Search:
+-----------
+Time Complexity:
+Worst Case = O(E log V)
+
+Space Complexity:
+O(V)
+
+Reason:
+Stores:
+- Priority queue
+- Parent map
+- Cost arrays
+
+
+Important Note:
+----------------
+A* performs better when:
+✔ Heuristic is accurate
+✔ Graph is large
+✔ Optimal path is required
+
+GBFS performs better when:
+✔ Fast approximate solution is acceptable
+✔ Memory usage must be lower
+""")
+
+
+# ------------------------------------------------------------
+# SPECIAL CASES HANDLED
+# ------------------------------------------------------------
+
+print("\n===== SPECIAL CASES HANDLED =====")
+
+print("""
+✔ Directed Graph
+✔ Undirected Graph
+✔ Weighted Graph
+✔ Cyclic Graph
+✔ Disconnected Graph
+✔ Invalid Vertex Input
+✔ Negative Edge Cost Check
+✔ Negative Heuristic Check
+✔ Source Equals Goal
+✔ Goal Not Reachable
+✔ Multiple Paths
+✔ Large Graphs
+""")
+
+
+Example Input
+Enter number of vertices: 6
+Is the graph directed? (yes/no): no
+Enter number of edges: 8
+
+Enter weighted edges (u v cost):
+Edge 1: 0 1 4
+Edge 2: 0 2 2
+Edge 3: 1 3 5
+Edge 4: 1 4 10
+Edge 5: 2 4 3
+Edge 6: 4 5 4
+Edge 7: 3 5 11
+Edge 8: 2 3 8
+
+Enter heuristic values:
+h(0) = 7
+h(1) = 6
+h(2) = 4
+h(3) = 2
+h(4) = 1
+h(5) = 0
+
+Enter source node: 0
+Enter goal node: 5
+Example Output
+GREEDY BEST-FIRST SEARCH (GBFS)
+
+Expansion Order:
+0 -> 2 -> 4 -> 5
+
+Path:
+0 -> 2 -> 4 -> 5
+
+Path Cost = 9
+
+Nodes Expanded = 4
+
+
+A* SEARCH
+
+Expansion Order:
+0 -> 2 -> 4 -> 5
+
+Path:
+0 -> 2 -> 4 -> 5
+
+Optimal Path Cost = 9
+
+Nodes Expanded = 4

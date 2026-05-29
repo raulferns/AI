@@ -1,0 +1,160 @@
+Experiment 7 A* Search Algorithm
+
+
+from queue import PriorityQueue
+
+# Graph with edge costs
+graph = {}
+
+# Heuristic values
+heuristic = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices and heuristic values
+for i in range(v):
+
+    vertex = input("Enter vertex name: ")
+    h = int(input(f"Enter heuristic value for {vertex}: "))
+
+    graph[vertex] = []
+    heuristic[vertex] = h
+
+# Accept number of edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges and costs:")
+
+for i in range(e):
+
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+    cost = int(input("Enter edge cost: "))
+
+    graph[u].append((vtx, cost))
+    graph[vtx].append((u, cost))
+
+# Source and Goal
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+
+# A* Function
+def astar(source, goal):
+
+    visited = set()
+
+    pq = PriorityQueue()
+
+    # (f, g, current, path)
+    pq.put((heuristic[source], 0, source, [source]))
+
+    print("\nNode Expansion Order:")
+
+    while not pq.empty():
+
+        f, g, current, path = pq.get()
+
+        if current not in visited:
+
+            print(current, end=" ")
+
+            visited.add(current)
+
+            # Goal found
+            if current == goal:
+                return path, g
+
+            # Visit neighbors
+            for neighbor, cost in graph[current]:
+
+                if neighbor not in visited:
+
+                    new_g = g + cost
+                    new_f = new_g + heuristic[neighbor]
+
+                    pq.put((
+                        new_f,
+                        new_g,
+                        neighbor,
+                        path + [neighbor]
+                    ))
+
+    return None, None
+
+
+# Call A*
+result, total_cost = astar(source, goal)
+
+# Display result
+if result:
+
+    print("\n\nOptimal Path:")
+    print(" -> ".join(result))
+
+    print("Total Path Cost:", total_cost)
+
+else:
+    print("\nGoal node not found.")
+
+
+
+
+
+
+Sample output:
+
+Enter number of vertices: 5
+
+Enter vertex name: A
+Enter heuristic value for A: 7
+
+Enter vertex name: B
+Enter heuristic value for B: 6
+
+Enter vertex name: C
+Enter heuristic value for C: 2
+
+Enter vertex name: D
+Enter heuristic value for D: 1
+
+Enter vertex name: E
+Enter heuristic value for E: 0
+
+Enter number of edges: 6
+
+Enter edges and costs:
+Enter first vertex: A
+Enter second vertex: B
+Enter edge cost: 2
+
+Enter first vertex: A
+Enter second vertex: C
+Enter edge cost: 4
+
+Enter first vertex: B
+Enter second vertex: D
+Enter edge cost: 5
+
+Enter first vertex: C
+Enter second vertex: D
+Enter edge cost: 1
+
+Enter first vertex: D
+Enter second vertex: E
+Enter edge cost: 3
+
+Enter first vertex: C
+Enter second vertex: E
+Enter edge cost: 7
+
+Enter source node: A
+Enter goal node: E
+
+Node Expansion Order:
+A C D E
+
+Optimal Path:
+A -> C -> D -> E
+
+Total Path Cost: 8

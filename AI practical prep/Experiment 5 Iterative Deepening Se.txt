@@ -1,0 +1,146 @@
+Experiment 5 Iterative Deepening Search IDS
+# Iterative Deepening Search (IDS)
+
+graph = {}
+
+# Accept number of vertices
+v = int(input("Enter number of vertices: "))
+
+# Accept vertices
+for i in range(v):
+    vertex = input("Enter vertex name: ")
+    graph[vertex] = []
+
+# Accept number of edges
+e = int(input("Enter number of edges: "))
+
+print("Enter edges:")
+
+# Accept edges
+for i in range(e):
+    u = input("Enter first vertex: ")
+    vtx = input("Enter second vertex: ")
+
+    graph[u].append(vtx)
+    graph[vtx].append(u)   # Undirected graph
+
+# Source and goal
+source = input("Enter source node: ")
+goal = input("Enter goal node: ")
+
+path = []
+
+# DLS Function
+def dls(node, goal, limit, visited, current_path):
+
+    visited.add(node)
+    current_path.append(node)
+
+    print(node, end=" ")
+
+    # Goal found
+    if node == goal:
+        path.extend(current_path)
+        return True
+
+    # Depth limit reached
+    if limit <= 0:
+        current_path.pop()
+        return False
+
+    # Visit neighbors
+    for neighbor in graph[node]:
+
+        if neighbor not in visited:
+
+            if dls(neighbor, goal, limit - 1,
+                   visited, current_path):
+                return True
+
+    current_path.pop()
+    return False
+
+
+# IDS Function
+def ids(source, goal, max_depth):
+
+    for depth in range(max_depth + 1):
+
+        print("\nDepth Level", depth, ":")
+
+        visited = set()
+        current_path = []
+
+        if dls(source, goal, depth,
+               visited, current_path):
+
+            print("\nGoal found at depth", depth)
+            return True
+
+    return False
+
+
+max_depth = int(input("Enter maximum depth limit: "))
+
+# Call IDS
+found = ids(source, goal, max_depth)
+
+# Display result
+if found:
+    print("\nSolution Path:")
+    print(" -> ".join(path))
+else:
+    print("\nGoal node not found.")
+
+
+
+
+
+
+
+
+
+
+Output:
+Enter number of vertices: 5
+Enter vertex name: A
+Enter vertex name: B
+Enter vertex name: C
+Enter vertex name: D
+Enter vertex name: E
+
+Enter number of edges: 5
+
+Enter edges:
+Enter first vertex: A
+Enter second vertex: B
+
+Enter first vertex: A
+Enter second vertex: C
+
+Enter first vertex: B
+Enter second vertex: D
+
+Enter first vertex: C
+Enter second vertex: E
+
+Enter first vertex: D
+Enter second vertex: E
+
+Enter source node: A
+Enter goal node: E
+Enter maximum depth limit: 3
+
+Depth Level 0 :
+A
+
+Depth Level 1 :
+A B C
+
+Depth Level 2 :
+A B D C E
+
+Goal found at depth 2
+
+Solution Path:
+A -> C -> E

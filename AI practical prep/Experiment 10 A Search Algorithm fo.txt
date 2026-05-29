@@ -1,0 +1,182 @@
+Experiment 10 A* Search Algorithm for 8-Puzzle Problem
+
+from queue import PriorityQueue
+
+# Goal State
+goal = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 0]
+]
+
+# Heuristic Function
+def heuristic(state):
+
+    count = 0
+
+    for i in range(3):
+        for j in range(3):
+
+            if state[i][j] != 0 and \
+               state[i][j] != goal[i][j]:
+
+                count += 1
+
+    return count
+
+
+# Find blank tile position
+def find_blank(state):
+
+    for i in range(3):
+        for j in range(3):
+
+            if state[i][j] == 0:
+                return i, j
+
+
+# Convert state to tuple
+def to_tuple(state):
+    return tuple(tuple(row) for row in state)
+
+
+# Generate next states
+def generate_moves(state):
+
+    moves = []
+
+    x, y = find_blank(state)
+
+    directions = [
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1)
+    ]
+
+    for dx, dy in directions:
+
+        nx = x + dx
+        ny = y + dy
+
+        if 0 <= nx < 3 and 0 <= ny < 3:
+
+            new_state = [row[:] for row in state]
+
+            # Swap blank tile
+            new_state[x][y], new_state[nx][ny] = \
+            new_state[nx][ny], new_state[x][y]
+
+            moves.append(new_state)
+
+    return moves
+
+
+# A* Function
+def astar(start):
+
+    pq = PriorityQueue()
+
+    pq.put((heuristic(start), 0, start, []))
+
+    visited = set()
+
+    while not pq.empty():
+
+        f, g, current, path = pq.get()
+
+        current_tuple = to_tuple(current)
+
+        if current_tuple in visited:
+            continue
+
+        visited.add(current_tuple)
+
+        # Goal found
+        if current == goal:
+            return path + [current]
+
+        # Generate next states
+        for move in generate_moves(current):
+
+            move_tuple = to_tuple(move)
+
+            if move_tuple not in visited:
+
+                new_g = g + 1
+                new_f = new_g + heuristic(move)
+
+                pq.put((
+                    new_f,
+                    new_g,
+                    move,
+                    path + [current]
+                ))
+
+    return None
+
+
+# Initial State
+start = [
+    [1, 2, 3],
+    [4, 0, 6],
+    [7, 5, 8]
+]
+
+# Solve Puzzle
+solution = astar(start)
+
+# Display Result
+if solution:
+
+    print("Solution Found!\n")
+
+    print("Sequence of States:\n")
+
+    for state in solution:
+
+        for row in state:
+
+            for value in row:
+
+                if value == 0:
+                    print("_", end=" ")
+                else:
+                    print(value, end=" ")
+
+            print()
+
+        print()
+
+    print("Total Moves:",
+          len(solution) - 1)
+
+else:
+    print("No solution found.")
+
+
+
+
+
+
+
+
+Output:
+
+Solution Found!
+
+Sequence of States:
+
+1 2 3
+4 _ 6
+7 5 8
+
+1 2 3
+4 5 6
+7 _ 8
+
+1 2 3
+4 5 6
+7 8 _
+
+Total Moves: 2

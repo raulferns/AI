@@ -1,0 +1,335 @@
+Design and implement the Iterative Deepening Search (IDS) algorithm for graph traversal. Accept a graph from the user using an adjacency list representation. The program should: 1. Accept vertices and edges as input. 2. Accept a source node and a goal node. 3. Perform Iterative Deepening Search by repeatedly applying Depth Limited Search with increasing depth limits. 4. Display the nodes visited at each depth level. 5. Identify the depth at which the goal node is found. 6. Display the solution path from the source node to the goal node. 7. Compare IDS with BFS and DFS in terms of completeness, optimality, memory usage, and time complexity.
+
+
+# Iterative Deepening Search (IDS) using Adjacency List Representation
+# Covers:
+# 1. Graph input from user
+# 2. Directed or Undirected graph
+# 3. IDS using repeated Depth Limited Search (DLS)
+# 4. Display nodes visited at each depth level
+# 5. Identify depth where goal is found
+# 6. Display solution path
+# 7. Compare IDS with BFS and DFS
+# 8. Handle all edge cases and invalid inputs
+
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+        self.vertices = vertices
+        self.directed = directed
+        self.graph = {i: [] for i in range(vertices)}
+
+    # Add edge
+    def add_edge(self, u, v):
+        self.graph[u].append(v)
+
+        # For undirected graph
+        if not self.directed:
+            self.graph[v].append(u)
+
+    # Display graph
+    def display_graph(self):
+        print("\nAdjacency List Representation:")
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # Depth Limited Search (Used by IDS)
+    def dls(
+        self,
+        current,
+        goal,
+        depth_limit,
+        visited,
+        traversal_order,
+        path
+    ):
+
+        visited.add(current)
+        traversal_order.append(current)
+        path.append(current)
+
+        # Goal found
+        if current == goal:
+            return True
+
+        # Stop if depth limit reached
+        if depth_limit == 0:
+            path.pop()
+            return False
+
+        # Explore neighbors
+        for neighbor in self.graph[current]:
+
+            if neighbor not in visited:
+
+                if self.dls(
+                    neighbor,
+                    goal,
+                    depth_limit - 1,
+                    visited,
+                    traversal_order,
+                    path
+                ):
+                    return True
+
+        # Backtracking
+        path.pop()
+        return False
+
+    # Iterative Deepening Search
+    def ids(self, source, goal):
+
+        print("\n===== Iterative Deepening Search =====")
+
+        # Maximum depth can be number of vertices
+        for depth in range(self.vertices):
+
+            visited = set()
+            traversal_order = []
+            path = []
+
+            print(f"\nDepth Limit = {depth}")
+
+            found = self.dls(
+                source,
+                goal,
+                depth,
+                visited,
+                traversal_order,
+                path
+            )
+
+            # Display traversal for this depth
+            print("Visited Nodes:")
+            print(" -> ".join(map(str, traversal_order)))
+
+            # Goal found
+            if found:
+
+                print(f"\nGoal node {goal} FOUND at depth {depth}")
+
+                print(f"\nSolution Path:")
+                print(" -> ".join(map(str, path)))
+
+                print(f"\nPath Length: {len(path) - 1}")
+
+                return
+
+        # Goal not found
+        print(f"\nGoal node {goal} NOT found in the graph.")
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== Iterative Deepening Search (IDS) =====")
+
+try:
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter edges (u v):")
+
+    for i in range(edges):
+        u, v = map(int, input(f"Edge {i + 1}: ").split())
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        g.add_edge(u, v)
+
+    # Display graph
+    g.display_graph()
+
+    # Source and Goal
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    # Validate source and goal
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # Perform IDS
+    g.ids(source, goal)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- IDS vs BFS vs DFS ---------------- #
+
+print("\n===== IDS vs BFS vs DFS Comparison =====")
+
+print("""
+1. Completeness:
+----------------
+BFS  : Complete
+DFS  : Not always complete
+IDS  : Complete
+
+
+2. Optimality:
+--------------
+BFS  : Optimal for unweighted graphs
+DFS  : Not optimal
+IDS  : Optimal for unweighted graphs
+
+
+3. Memory Usage:
+----------------
+BFS  : High memory usage
+DFS  : Low memory usage
+IDS  : Low memory usage (similar to DFS)
+
+
+4. Time Complexity:
+-------------------
+BFS  : O(V + E)
+DFS  : O(V + E)
+IDS  : O(b^d)
+
+Where:
+b = Branching factor
+d = Depth of shallowest goal
+
+
+5. Space Complexity:
+--------------------
+BFS  : O(V)
+DFS  : O(V)
+IDS  : O(d)
+
+
+6. Search Strategy:
+-------------------
+BFS  : Level-by-level search
+DFS  : Deep search before backtracking
+IDS  : Repeated DFS with increasing depth limits
+""")
+
+
+# ---------------- COMPLEXITY ANALYSIS ---------------- #
+
+print("\n===== Complexity Analysis of IDS =====")
+
+print("""
+Time Complexity:
+----------------
+Worst Case Time Complexity = O(b^d)
+
+Reason:
+IDS repeatedly performs Depth Limited Search
+from depth 0 up to depth d.
+
+
+Space Complexity:
+-----------------
+Space Complexity = O(d)
+
+Reason:
+IDS stores only the current search path.
+
+
+Advantages of IDS:
+------------------
+✔ Uses less memory than BFS
+✔ Finds shortest path like BFS
+✔ Better for large search spaces
+✔ Avoids infinite depth problem of DFS
+
+
+Disadvantages of IDS:
+---------------------
+✘ Repeats traversal of upper-level nodes
+✘ Slightly slower than BFS due to repeated searches
+""")
+
+
+# ---------------- SPECIAL CASES HANDLED ---------------- #
+
+print("\n===== Special Cases Handled =====")
+
+print("""
+✔ Directed Graph
+✔ Undirected Graph
+✔ Invalid Vertex Input
+✔ Disconnected Graph
+✔ Cyclic Graphs
+✔ Goal Not Reachable
+✔ Source Equals Goal
+✔ Empty Edge Set
+✔ Large Depth Searches
+""")
+
+
+
+Example Input
+Enter number of vertices: 7
+Is the graph directed? (yes/no): no
+Enter number of edges: 8
+
+Enter edges (u v):
+Edge 1: 0 1
+Edge 2: 0 2
+Edge 3: 1 3
+Edge 4: 1 4
+Edge 5: 2 5
+Edge 6: 5 6
+Edge 7: 4 6
+Edge 8: 3 5
+
+Enter source node: 0
+Enter goal node: 6
+Example Output
+Adjacency List Representation:
+0 -> [1, 2]
+1 -> [0, 3, 4]
+2 -> [0, 5]
+3 -> [1, 5]
+4 -> [1, 6]
+5 -> [2, 6, 3]
+6 -> [5, 4]
+
+===== Iterative Deepening Search =====
+
+Depth Limit = 0
+Visited Nodes:
+0
+
+Depth Limit = 1
+Visited Nodes:
+0 -> 1 -> 2
+
+Depth Limit = 2
+Visited Nodes:
+0 -> 1 -> 3 -> 4 -> 2 -> 5
+
+Depth Limit = 3
+Visited Nodes:
+0 -> 1 -> 3 -> 5 -> 4 -> 6
+
+Goal node 6 FOUND at depth 3
+
+Solution Path:
+0 -> 1 -> 4 -> 6
+
+Path Length: 3

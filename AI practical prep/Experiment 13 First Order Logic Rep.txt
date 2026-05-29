@@ -1,0 +1,36 @@
+Experiment 13 First Order Logic Representation
+
+
+# First Order Logic Representation
+
+print("===== First Order Logic Representation =====\n")
+
+# Statements
+statements = {
+
+    "All humans are mortal":
+    "∀x (Human(x) → Mortal(x))",
+
+    "Socrates is a human":
+    "Human(Socrates)",
+
+    "Every student studies":
+    "∀x (Student(x) → Studies(x))",
+
+    "Some students like AI":
+    "∃x (Student(x) ∧ Likes(x, AI))",
+
+    "Riya is a student":
+    "Student(Riya)"
+}
+
+# Display Statements
+for english, fol in statements.items():
+
+    print("English Statement:")
+    print(english)
+
+    print("FOL Representation:")
+    print(fol)
+
+    print()

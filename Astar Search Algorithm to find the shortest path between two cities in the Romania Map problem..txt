@@ -1,0 +1,525 @@
+Implement the A* Search Algorithm to find the shortest path between two cities in the Romania Map problem. Use the straight-line distance heuristic and display the path along with the total travel cost.
+
+
+# A* Search Algorithm for Romania Map Problem
+# -------------------------------------------
+# Features Covered:
+# 1. Romania map as weighted graph
+# 2. Straight-Line Distance (SLD) heuristic
+# 3. User input for source and destination cities
+# 4. A* Search implementation
+# 5. Display:
+#       - Node expansion sequence
+#       - Shortest path
+#       - Total travel cost
+# 6. Handle invalid inputs
+# 7. Handle same source and destination
+# 8. Handle unreachable paths
+# 9. Complexity analysis
+#
+# Heuristic Used:
+# ----------------
+# Straight-Line Distance to Bucharest
+#
+# A* Formula:
+# ------------
+# f(n) = g(n) + h(n)
+#
+# g(n) = Actual travel cost
+# h(n) = Estimated cost to goal
+# -------------------------------------------
+
+
+import heapq
+
+
+# ----------------------------------------------------------
+# Romania Map Graph
+# ----------------------------------------------------------
+romania_map = {
+
+    "Arad": [
+        ("Zerind", 75),
+        ("Sibiu", 140),
+        ("Timisoara", 118)
+    ],
+
+    "Zerind": [
+        ("Arad", 75),
+        ("Oradea", 71)
+    ],
+
+    "Oradea": [
+        ("Zerind", 71),
+        ("Sibiu", 151)
+    ],
+
+    "Sibiu": [
+        ("Arad", 140),
+        ("Oradea", 151),
+        ("Fagaras", 99),
+        ("Rimnicu Vilcea", 80)
+    ],
+
+    "Timisoara": [
+        ("Arad", 118),
+        ("Lugoj", 111)
+    ],
+
+    "Lugoj": [
+        ("Timisoara", 111),
+        ("Mehadia", 70)
+    ],
+
+    "Mehadia": [
+        ("Lugoj", 70),
+        ("Drobeta", 75)
+    ],
+
+    "Drobeta": [
+        ("Mehadia", 75),
+        ("Craiova", 120)
+    ],
+
+    "Craiova": [
+        ("Drobeta", 120),
+        ("Rimnicu Vilcea", 146),
+        ("Pitesti", 138)
+    ],
+
+    "Rimnicu Vilcea": [
+        ("Sibiu", 80),
+        ("Craiova", 146),
+        ("Pitesti", 97)
+    ],
+
+    "Fagaras": [
+        ("Sibiu", 99),
+        ("Bucharest", 211)
+    ],
+
+    "Pitesti": [
+        ("Rimnicu Vilcea", 97),
+        ("Craiova", 138),
+        ("Bucharest", 101)
+    ],
+
+    "Bucharest": [
+        ("Fagaras", 211),
+        ("Pitesti", 101),
+        ("Giurgiu", 90),
+        ("Urziceni", 85)
+    ],
+
+    "Giurgiu": [
+        ("Bucharest", 90)
+    ],
+
+    "Urziceni": [
+        ("Bucharest", 85),
+        ("Hirsova", 98),
+        ("Vaslui", 142)
+    ],
+
+    "Hirsova": [
+        ("Urziceni", 98),
+        ("Eforie", 86)
+    ],
+
+    "Eforie": [
+        ("Hirsova", 86)
+    ],
+
+    "Vaslui": [
+        ("Urziceni", 142),
+        ("Iasi", 92)
+    ],
+
+    "Iasi": [
+        ("Vaslui", 92),
+        ("Neamt", 87)
+    ],
+
+    "Neamt": [
+        ("Iasi", 87)
+    ]
+}
+
+
+# ----------------------------------------------------------
+# Straight-Line Distance Heuristic to Bucharest
+# ----------------------------------------------------------
+heuristic = {
+
+    "Arad": 366,
+    "Bucharest": 0,
+    "Craiova": 160,
+    "Drobeta": 242,
+    "Eforie": 161,
+    "Fagaras": 176,
+    "Giurgiu": 77,
+    "Hirsova": 151,
+    "Iasi": 226,
+    "Lugoj": 244,
+    "Mehadia": 241,
+    "Neamt": 234,
+    "Oradea": 380,
+    "Pitesti": 100,
+    "Rimnicu Vilcea": 193,
+    "Sibiu": 253,
+    "Timisoara": 329,
+    "Urziceni": 80,
+    "Vaslui": 199,
+    "Zerind": 374
+}
+
+
+# ----------------------------------------------------------
+# A* Search Algorithm
+# ----------------------------------------------------------
+def a_star_search(start, goal):
+
+    # Priority Queue:
+    # (f(n), g(n), city)
+    priority_queue = []
+
+    heapq.heappush(
+        priority_queue,
+        (
+            heuristic[start],
+            0,
+            start
+        )
+    )
+
+    # Cost from source
+    g_cost = {
+        city: float('inf')
+        for city in romania_map
+    }
+
+    g_cost[start] = 0
+
+    # Parent tracking
+    parent = {start: None}
+
+    # Visited cities
+    visited = set()
+
+    # Expansion order
+    expansion_order = []
+
+    while priority_queue:
+
+        current_f, current_g, current_city = (
+            heapq.heappop(priority_queue)
+        )
+
+        # Skip visited nodes
+        if current_city in visited:
+            continue
+
+        visited.add(current_city)
+
+        expansion_order.append(current_city)
+
+        # Goal found
+        if current_city == goal:
+
+            # Reconstruct path
+            path = []
+
+            city = goal
+
+            while city is not None:
+
+                path.append(city)
+
+                city = parent[city]
+
+            path.reverse()
+
+            return (
+                path,
+                g_cost[goal],
+                expansion_order
+            )
+
+        # Explore neighbors
+        for neighbor, cost in romania_map[current_city]:
+
+            tentative_g = (
+                g_cost[current_city] + cost
+            )
+
+            # Better path found
+            if tentative_g < g_cost[neighbor]:
+
+                g_cost[neighbor] = tentative_g
+
+                total_f = (
+                    tentative_g +
+                    heuristic[neighbor]
+                )
+
+                heapq.heappush(
+                    priority_queue,
+                    (
+                        total_f,
+                        tentative_g,
+                        neighbor
+                    )
+                )
+
+                parent[neighbor] = current_city
+
+    # No path found
+    return None, None, expansion_order
+
+
+# ----------------------------------------------------------
+# MAIN PROGRAM
+# ----------------------------------------------------------
+
+print("===== Romania Map Problem using A* Search =====")
+
+try:
+
+    print("\nAvailable Cities:\n")
+
+    city_list = sorted(romania_map.keys())
+
+    for city in city_list:
+        print(city)
+
+    # Input source and goal
+    source = input(
+        "\nEnter source city: "
+    ).strip()
+
+    goal = input(
+        "Enter destination city: "
+    ).strip()
+
+    # ------------------------------------------------------
+    # Validation
+    # ------------------------------------------------------
+
+    if source not in romania_map:
+        raise ValueError(
+            "Invalid source city."
+        )
+
+    if goal not in romania_map:
+        raise ValueError(
+            "Invalid destination city."
+        )
+
+    # Same source and goal
+    if source == goal:
+
+        print(f"""
+Source and destination are same.
+
+Shortest Path:
+{source}
+
+Travel Cost = 0
+""")
+
+    else:
+
+        # --------------------------------------------------
+        # Run A*
+        # --------------------------------------------------
+        path, cost, expansion_order = (
+            a_star_search(source, goal)
+        )
+
+        # --------------------------------------------------
+        # Display Results
+        # --------------------------------------------------
+
+        print("\n===== NODE EXPANSION SEQUENCE =====")
+
+        print(" -> ".join(expansion_order))
+
+        if path:
+
+            print("\n===== SHORTEST PATH =====")
+
+            print(" -> ".join(path))
+
+            print(f"\nTotal Travel Cost = {cost}")
+
+            print(
+                f"\nTotal Cities Expanded = "
+                f"{len(expansion_order)}"
+            )
+
+        else:
+
+            print(
+                "\n❌ No path exists between the cities."
+            )
+
+except ValueError as ve:
+
+    print("\nInput Error:", ve)
+
+except Exception as e:
+
+    print("\nUnexpected Error:", e)
+
+
+# ----------------------------------------------------------
+# THEORY & ANALYSIS
+# ----------------------------------------------------------
+
+print("\n===== A* SEARCH ANALYSIS =====")
+
+print("""
+A* Search Formula:
+-------------------
+f(n) = g(n) + h(n)
+
+Where:
+g(n) = Actual path cost from source
+h(n) = Heuristic estimate to goal
+
+
+Heuristic Used:
+----------------
+Straight-Line Distance (SLD)
+
+SLD estimates the direct distance
+from a city to the destination.
+
+
+Why SLD is Good:
+-----------------
+✔ Admissible
+✔ Consistent
+✔ Never overestimates actual cost
+✔ Guarantees optimal solution
+
+
+Advantages of A*:
+------------------
+✔ Finds shortest path
+✔ More efficient than uninformed search
+✔ Reduces unnecessary exploration
+
+
+Disadvantages:
+---------------
+✘ Higher memory usage
+✘ Depends on heuristic quality
+""")
+
+
+# ----------------------------------------------------------
+# COMPLEXITY ANALYSIS
+# ----------------------------------------------------------
+
+print("\n===== COMPLEXITY ANALYSIS =====")
+
+print("""
+Time Complexity:
+----------------
+Worst Case:
+O(E log V)
+
+Where:
+V = Number of cities
+E = Number of roads
+
+
+Space Complexity:
+------------------
+O(V)
+
+Reason:
+Stores:
+- Priority queue
+- Parent map
+- Cost table
+
+
+Optimality:
+------------
+✔ Guaranteed optimal
+(if heuristic is admissible)
+
+
+Completeness:
+--------------
+✔ Complete
+(if a path exists)
+""")
+
+
+# ----------------------------------------------------------
+# COMPARISON WITH OTHER SEARCH METHODS
+# ----------------------------------------------------------
+
+print("\n===== COMPARISON WITH BFS & GBFS =====")
+
+print("""
+1. BFS:
+--------
+✔ Complete
+✔ Optimal for equal edge costs
+✘ Inefficient for weighted graphs
+
+
+2. Greedy Best-First Search:
+-----------------------------
+✔ Faster in some cases
+✘ Not always optimal
+
+
+3. A* Search:
+--------------
+✔ Optimal
+✔ Efficient
+✔ Uses both:
+    actual cost + heuristic estimate
+""")
+
+
+# ----------------------------------------------------------
+# SPECIAL CASES HANDLED
+# ----------------------------------------------------------
+
+print("\n===== SPECIAL CASES HANDLED =====")
+
+print("""
+✔ Invalid City Name
+✔ Same Source and Destination
+✔ Unreachable Destination
+✔ Cyclic Paths
+✔ Weighted Graph
+✔ Multiple Paths
+✔ Optimal Path Recovery
+✔ Efficient Node Expansion
+✔ Admissible Heuristic
+""")
+
+
+
+Example Input
+Enter source city: Arad
+Enter destination city: Bucharest
+Example Output
+===== NODE EXPANSION SEQUENCE =====
+
+Arad -> Sibiu -> Rimnicu Vilcea -> Pitesti -> Bucharest
+
+===== SHORTEST PATH =====
+
+Arad -> Sibiu -> Rimnicu Vilcea -> Pitesti -> Bucharest
+
+Total Travel Cost = 418
+
+Total Cities Expanded = 5

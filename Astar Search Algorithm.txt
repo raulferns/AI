@@ -1,0 +1,391 @@
+Design and implement the A* Search Algorithm to find the optimal path between a source node and a goal node in a weighted graph. Accept edge costs and heuristic values from the user, display the node expansion sequence, and compute the optimal path cost.
+
+# A* Search Algorithm using Adjacency List Representation
+# Covers:
+# 1. Weighted graph input from user
+# 2. Directed or Undirected graph
+# 3. Edge costs input
+# 4. Heuristic values input
+# 5. A* Search using Priority Queue
+# 6. Display node expansion sequence
+# 7. Find optimal path from source to goal
+# 8. Compute total optimal path cost
+# 9. Handle disconnected graphs
+# 10. Handle cycles
+# 11. Invalid input handling
+# 12. Complexity analysis
+
+
+import heapq
+
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+
+        self.vertices = vertices
+        self.directed = directed
+
+        # Weighted adjacency list
+        # Format:
+        # node -> [(neighbor, cost)]
+        self.graph = {i: [] for i in range(vertices)}
+
+        # Heuristic values
+        self.heuristic = {}
+
+    # Add weighted edge
+    def add_edge(self, u, v, cost):
+
+        self.graph[u].append((v, cost))
+
+        # Undirected graph
+        if not self.directed:
+            self.graph[v].append((u, cost))
+
+    # Set heuristic value
+    def set_heuristic(self, node, value):
+        self.heuristic[node] = value
+
+    # Display graph
+    def display_graph(self):
+
+        print("\nWeighted Adjacency List Representation:")
+
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # Display heuristic values
+    def display_heuristics(self):
+
+        print("\nHeuristic Values:")
+
+        for node in self.heuristic:
+            print(f"h({node}) = {self.heuristic[node]}")
+
+    # A* Search Algorithm
+    def a_star_search(self, source, goal):
+
+        # Priority Queue:
+        # (f(n), g(n), current_node)
+        priority_queue = []
+
+        # Cost from source to node
+        g_cost = {i: float('inf') for i in range(self.vertices)}
+
+        # Parent tracking
+        parent = {}
+
+        # Node expansion order
+        expansion_order = []
+
+        # Initialize source
+        g_cost[source] = 0
+
+        f_cost = g_cost[source] + self.heuristic[source]
+
+        heapq.heappush(
+            priority_queue,
+            (f_cost, g_cost[source], source)
+        )
+
+        parent[source] = -1
+
+        visited = set()
+
+        while priority_queue:
+
+            current_f, current_g, current = heapq.heappop(priority_queue)
+
+            # Skip already expanded nodes
+            if current in visited:
+                continue
+
+            visited.add(current)
+            expansion_order.append(current)
+
+            # Goal found
+            if current == goal:
+                break
+
+            # Explore neighbors
+            for neighbor, edge_cost in self.graph[current]:
+
+                tentative_g = g_cost[current] + edge_cost
+
+                # Better path found
+                if tentative_g < g_cost[neighbor]:
+
+                    g_cost[neighbor] = tentative_g
+
+                    total_f = tentative_g + self.heuristic[neighbor]
+
+                    heapq.heappush(
+                        priority_queue,
+                        (total_f, tentative_g, neighbor)
+                    )
+
+                    parent[neighbor] = current
+
+        # Display node expansion order
+        print("\nNode Expansion Sequence:")
+        print(" -> ".join(map(str, expansion_order)))
+
+        # Goal not reachable
+        if goal not in visited:
+
+            print(f"\nGoal node {goal} NOT reachable from source node {source}")
+            return
+
+        # Reconstruct path
+        path = []
+
+        node = goal
+
+        while node != -1:
+            path.append(node)
+            node = parent[node]
+
+        path.reverse()
+
+        # Display optimal path
+        print(f"\nOptimal Path from {source} to {goal}:")
+        print(" -> ".join(map(str, path)))
+
+        # Display optimal cost
+        print(f"\nOptimal Path Cost = {g_cost[goal]}")
+
+        print(f"\nTotal Nodes Expanded = {len(expansion_order)}")
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== A* Search Algorithm =====")
+
+try:
+
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter weighted edges (u v cost):")
+
+    for i in range(edges):
+
+        u, v, cost = map(
+            int,
+            input(f"Edge {i + 1}: ").split()
+        )
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        # Validate edge cost
+        if cost < 0:
+            raise ValueError(
+                "A* requires non-negative edge costs."
+            )
+
+        g.add_edge(u, v, cost)
+
+    # Display graph
+    g.display_graph()
+
+    # Input heuristic values
+    print("\nEnter heuristic values:")
+
+    for node in range(vertices):
+
+        h = int(input(f"h({node}) = "))
+
+        if h < 0:
+            raise ValueError(
+                "Heuristic values should be non-negative."
+            )
+
+        g.set_heuristic(node, h)
+
+    # Display heuristic values
+    g.display_heuristics()
+
+    # Source and Goal
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    # Validation
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # Perform A* Search
+    g.a_star_search(source, goal)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- THEORY & ANALYSIS ---------------- #
+
+print("\n===== A* Search Analysis =====")
+
+print("""
+A* Search Algorithm:
+--------------------
+A* is an informed search algorithm that combines:
+1. Actual path cost from source -> g(n)
+2. Estimated cost to goal -> h(n)
+
+Evaluation Function:
+--------------------
+f(n) = g(n) + h(n)
+
+Where:
+g(n) = Actual cost from source to current node
+h(n) = Heuristic estimate from current node to goal
+
+
+How A* Works:
+-------------
+1. Start from source node.
+2. Expand the node with smallest f(n).
+3. Update path costs of neighbors.
+4. Continue until goal is reached.
+
+
+Advantages:
+------------
+✔ Finds optimal path
+✔ Faster than uninformed search
+✔ Uses heuristic guidance
+✔ Widely used in AI and pathfinding
+
+
+Disadvantages:
+---------------
+✘ Performance depends on heuristic quality
+✘ Can use large memory for huge graphs
+
+
+Completeness:
+--------------
+YES, A* is complete if edge costs are non-negative.
+
+
+Optimality:
+------------
+YES, A* guarantees optimal path if:
+h(n) is admissible
+(never overestimates actual cost)
+
+
+Time Complexity:
+----------------
+Worst Case:
+O(E log V)
+
+Where:
+V = Number of vertices
+E = Number of edges
+
+
+Space Complexity:
+-----------------
+O(V)
+
+Reason:
+Stores:
+- Priority Queue
+- Parent Map
+- Cost Arrays
+""")
+
+
+# ---------------- SPECIAL CASES HANDLED ---------------- #
+
+print("\n===== Special Cases Handled =====")
+
+print("""
+✔ Directed Graph
+✔ Undirected Graph
+✔ Weighted Graph
+✔ Cyclic Graphs
+✔ Disconnected Graphs
+✔ Invalid Vertex Input
+✔ Negative Edge Cost Check
+✔ Negative Heuristic Check
+✔ Source Equals Goal
+✔ Goal Not Reachable
+✔ Empty Edge Set
+✔ Multiple Paths Between Nodes
+✔ Large Graphs
+""")
+
+
+
+
+Example Input
+Enter number of vertices: 6
+Is the graph directed? (yes/no): no
+Enter number of edges: 8
+
+Enter weighted edges (u v cost):
+Edge 1: 0 1 4
+Edge 2: 0 2 2
+Edge 3: 1 3 5
+Edge 4: 1 4 10
+Edge 5: 2 4 3
+Edge 6: 4 5 4
+Edge 7: 3 5 11
+Edge 8: 2 3 8
+
+Enter heuristic values:
+h(0) = 7
+h(1) = 6
+h(2) = 4
+h(3) = 2
+h(4) = 1
+h(5) = 0
+
+Enter source node: 0
+Enter goal node: 5
+Example Output
+Weighted Adjacency List Representation:
+0 -> [(1, 4), (2, 2)]
+1 -> [(0, 4), (3, 5), (4, 10)]
+2 -> [(0, 2), (4, 3), (3, 8)]
+3 -> [(1, 5), (5, 11), (2, 8)]
+4 -> [(1, 10), (2, 3), (5, 4)]
+5 -> [(4, 4), (3, 11)]
+
+Heuristic Values:
+h(0) = 7
+h(1) = 6
+h(2) = 4
+h(3) = 2
+h(4) = 1
+h(5) = 0
+
+Node Expansion Sequence:
+0 -> 2 -> 4 -> 5
+
+Optimal Path from 0 to 5:
+0 -> 2 -> 4 -> 5
+
+Optimal Path Cost = 9

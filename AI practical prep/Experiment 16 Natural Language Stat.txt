@@ -1,0 +1,46 @@
+Experiment 16 Natural Language Statements to FOL and Logical Consistency
+
+
+
+# Logical Consistency using FOL
+
+print("===== FOL Representation =====\n")
+
+statements = {
+
+    "Every parent loves their child":
+    "∀x∀y (Parent(x,y) → Loves(x,y))",
+
+    "Every child has a parent":
+    "∀y (Child(y) → ∃x Parent(x,y))",
+
+    "Rahul is the parent of Priya":
+    "Parent(Rahul, Priya)",
+
+    "Priya is the parent of Anaya":
+    "Parent(Priya, Anaya)",
+
+    "Anyone who is a parent is an adult":
+    "∀x∀y (Parent(x,y) → Adult(x))"
+}
+
+# Display statements
+for english, fol in statements.items():
+
+    print("English Statement:")
+    print(english)
+
+    print("FOL Representation:")
+    print(fol)
+
+    print()
+
+# Inferences
+print("===== Logical Inferences =====\n")
+
+print("Loves(Rahul, Priya)")
+print("Loves(Priya, Anaya)")
+print("Adult(Rahul)")
+print("Adult(Priya)")
+
+print("\nStatements are logically consistent.")

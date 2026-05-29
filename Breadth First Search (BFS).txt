@@ -1,0 +1,210 @@
+Design and implement the Breadth First Search (BFS) algorithm for graph traversal. Accept a graph from the user using an adjacency list representation. The program should: 1. Accept vertices and edges as input. 2. Accept a source node and a goal node. 3. Perform BFS traversal using a queue. 4. Display the order of node visitation. 5. Find and display the path from the source node to the goal node. 6. Analyze the time and space complexity of BFS. 7. Determine whether BFS guarantees the shortest path in an unweighted graph.
+
+# Breadth First Search (BFS) using Adjacency List Representation
+# Covers:
+# 1. Graph input from user
+# 2. Directed or Undirected graph
+# 3. BFS Traversal
+# 4. Path finding from source to goal
+# 5. Handling disconnected graphs
+# 6. Invalid inputs
+# 7. Shortest path in unweighted graph
+
+from collections import deque
+
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+        self.vertices = vertices
+        self.directed = directed
+        self.graph = {i: [] for i in range(vertices)}
+
+    # Add edge to graph
+    def add_edge(self, u, v):
+        self.graph[u].append(v)
+
+        # If graph is undirected
+        if not self.directed:
+            self.graph[v].append(u)
+
+    # Display adjacency list
+    def display_graph(self):
+        print("\nAdjacency List Representation:")
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # BFS Traversal and Path Finding
+    def bfs(self, source, goal):
+
+        visited = [False] * self.vertices
+        parent = [-1] * self.vertices
+
+        queue = deque()
+
+        # Start BFS
+        visited[source] = True
+        queue.append(source)
+
+        traversal_order = []
+
+        while queue:
+            current = queue.popleft()
+            traversal_order.append(current)
+
+            # Goal found
+            if current == goal:
+                break
+
+            # Visit neighbors
+            for neighbor in self.graph[current]:
+                if not visited[neighbor]:
+                    visited[neighbor] = True
+                    parent[neighbor] = current
+                    queue.append(neighbor)
+
+        # Display traversal order
+        print("\nBFS Traversal Order:")
+        print(" -> ".join(map(str, traversal_order)))
+
+        # Path reconstruction
+        if not visited[goal]:
+            print(f"\nNo path exists from {source} to {goal}")
+            return
+
+        path = []
+        node = goal
+
+        while node != -1:
+            path.append(node)
+            node = parent[node]
+
+        path.reverse()
+
+        print(f"\nPath from {source} to {goal}:")
+        print(" -> ".join(map(str, path)))
+
+        print(f"\nShortest Distance: {len(path) - 1} edge(s)")
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== Breadth First Search (BFS) =====")
+
+try:
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter edges (u v):")
+
+    for i in range(edges):
+        u, v = map(int, input(f"Edge {i + 1}: ").split())
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        g.add_edge(u, v)
+
+    # Display graph
+    g.display_graph()
+
+    # Source and Goal input
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    # Perform BFS
+    g.bfs(source, goal)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- COMPLEXITY ANALYSIS ---------------- #
+
+print("\n===== Complexity Analysis =====")
+
+print("""
+Time Complexity:
+----------------
+BFS visits every vertex and edge at most once.
+
+Time Complexity = O(V + E)
+
+Where:
+V = Number of vertices
+E = Number of edges
+
+
+Space Complexity:
+-----------------
+1. Queue storage
+2. Visited array
+3. Parent array
+
+Space Complexity = O(V)
+
+
+Shortest Path Property:
+-----------------------
+YES, BFS guarantees the shortest path in an UNWEIGHTED graph.
+
+Reason:
+BFS explores nodes level-by-level.
+The first time a node is reached, it is through the shortest possible path.
+""")
+
+
+Example Input
+Enter number of vertices: 6
+Is the graph directed? (yes/no): no
+Enter number of edges: 7
+
+Enter edges (u v):
+Edge 1: 0 1
+Edge 2: 0 2
+Edge 3: 1 3
+Edge 4: 1 4
+Edge 5: 2 4
+Edge 6: 3 5
+Edge 7: 4 5
+
+Enter source node: 0
+Enter goal node: 5
+Example Output
+Adjacency List Representation:
+0 -> [1, 2]
+1 -> [0, 3, 4]
+2 -> [0, 4]
+3 -> [1, 5]
+4 -> [1, 2, 5]
+5 -> [3, 4]
+
+BFS Traversal Order:
+0 -> 1 -> 2 -> 3 -> 4 -> 5
+
+Path from 0 to 5:
+0 -> 1 -> 3 -> 5
+
+Shortest Distance: 3 edge(s)

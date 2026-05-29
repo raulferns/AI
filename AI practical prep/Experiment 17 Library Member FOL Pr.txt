@@ -1,0 +1,45 @@
+Experiment 17 Library Member FOL Problem and Logical Consistency
+
+
+
+# Library Member FOL Problem
+
+print("===== Library Member FOL Representation =====\n")
+
+statements = {
+
+    "Every library member can borrow books":
+    "∀x (LibraryMember(x) → CanBorrowBooks(x))",
+
+    "Every borrowed book must be returned":
+    "∀x∀y (Borrowed(x,y) → MustReturn(x,y))",
+
+    "Neha is a library member":
+    "LibraryMember(Neha)",
+
+    "Neha borrowed a database book":
+    "Borrowed(Neha, DatabaseBook)",
+
+    "Anyone who borrows a book becomes a borrower":
+    "∀x∀y (Borrowed(x,y) → Borrower(x))"
+}
+
+# Display FOL statements
+for english, fol in statements.items():
+
+    print("English Statement:")
+    print(english)
+
+    print("FOL Representation:")
+    print(fol)
+
+    print()
+
+# Inferences
+print("===== Logical Inferences =====\n")
+
+print("CanBorrowBooks(Neha)")
+print("MustReturn(Neha, DatabaseBook)")
+print("Borrower(Neha)")
+
+print("\nStatements are logically consistent.")

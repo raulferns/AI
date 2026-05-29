@@ -1,0 +1,297 @@
+Design and implement the Depth Limited Search (DLS) algorithm for graph traversal. Accept a graph from the user using an adjacency list representation. The program should: 1. Accept vertices and edges as input. 2. Accept a source node, goal node, and depth limit. 3. Perform Depth Limited Search using the specified depth limit. 4. Display the order of node visitation. 5. Determine whether the goal node is reachable within the given depth limit. 6. Display the path to the goal node if found. 7. Analyze the effect of different depth limits on the search result and discuss the time and space complexity of DLS.
+
+
+# Depth Limited Search (DLS) using Adjacency List Representation
+# Covers:
+# 1. Graph input from user
+# 2. Directed or Undirected graph
+# 3. DLS traversal using recursion
+# 4. Depth limit handling
+# 5. Path finding from source to goal
+# 6. Handling disconnected graphs
+# 7. Invalid inputs
+# 8. Complexity analysis
+# 9. Effect of different depth limits
+
+class Graph:
+    def __init__(self, vertices, directed=False):
+        self.vertices = vertices
+        self.directed = directed
+        self.graph = {i: [] for i in range(vertices)}
+
+    # Add edge
+    def add_edge(self, u, v):
+        self.graph[u].append(v)
+
+        # For undirected graph
+        if not self.directed:
+            self.graph[v].append(u)
+
+    # Display adjacency list
+    def display_graph(self):
+        print("\nAdjacency List Representation:")
+        for vertex in self.graph:
+            print(f"{vertex} -> {self.graph[vertex]}")
+
+    # Depth Limited Search
+    def dls(self, source, goal, depth_limit):
+
+        visited_order = []
+        visited = [False] * self.vertices
+        path = []
+
+        found = self.dls_recursive(
+            source,
+            goal,
+            depth_limit,
+            0,
+            visited,
+            visited_order,
+            path
+        )
+
+        # Display traversal order
+        print("\nDLS Traversal Order:")
+        print(" -> ".join(map(str, visited_order)))
+
+        # Display result
+        if found:
+            print(f"\nGoal node {goal} FOUND within depth limit {depth_limit}")
+
+            print(f"\nPath from {source} to {goal}:")
+            print(" -> ".join(map(str, path)))
+
+            print(f"\nDepth of Goal Node: {len(path) - 1}")
+
+        else:
+            print(f"\nGoal node {goal} NOT reachable within depth limit {depth_limit}")
+
+    # Recursive DLS Function
+    def dls_recursive(
+        self,
+        current,
+        goal,
+        depth_limit,
+        current_depth,
+        visited,
+        visited_order,
+        path
+    ):
+
+        visited[current] = True
+        visited_order.append(current)
+        path.append(current)
+
+        # Goal found
+        if current == goal:
+            return True
+
+        # Stop if depth limit reached
+        if current_depth == depth_limit:
+            path.pop()
+            return False
+
+        # Visit neighbors
+        for neighbor in self.graph[current]:
+
+            if not visited[neighbor]:
+
+                if self.dls_recursive(
+                    neighbor,
+                    goal,
+                    depth_limit,
+                    current_depth + 1,
+                    visited,
+                    visited_order,
+                    path
+                ):
+                    return True
+
+        # Backtracking
+        path.pop()
+        return False
+
+
+# ---------------- MAIN PROGRAM ---------------- #
+
+print("===== Depth Limited Search (DLS) =====")
+
+try:
+    vertices = int(input("Enter number of vertices: "))
+
+    if vertices <= 0:
+        raise ValueError("Number of vertices must be positive.")
+
+    graph_type = input("Is the graph directed? (yes/no): ").strip().lower()
+
+    directed = graph_type == "yes"
+
+    g = Graph(vertices, directed)
+
+    edges = int(input("Enter number of edges: "))
+
+    if edges < 0:
+        raise ValueError("Number of edges cannot be negative.")
+
+    print("\nEnter edges (u v):")
+
+    for i in range(edges):
+        u, v = map(int, input(f"Edge {i + 1}: ").split())
+
+        # Validate vertices
+        if u < 0 or u >= vertices or v < 0 or v >= vertices:
+            raise ValueError("Invalid vertex number.")
+
+        g.add_edge(u, v)
+
+    # Display graph
+    g.display_graph()
+
+    # Source and Goal
+    source = int(input("\nEnter source node: "))
+    goal = int(input("Enter goal node: "))
+
+    # Depth Limit
+    depth_limit = int(input("Enter depth limit: "))
+
+    # Validation
+    if source < 0 or source >= vertices:
+        raise ValueError("Invalid source node.")
+
+    if goal < 0 or goal >= vertices:
+        raise ValueError("Invalid goal node.")
+
+    if depth_limit < 0:
+        raise ValueError("Depth limit cannot be negative.")
+
+    # Perform DLS
+    g.dls(source, goal, depth_limit)
+
+except ValueError as ve:
+    print("\nInput Error:", ve)
+
+except Exception as e:
+    print("\nUnexpected Error:", e)
+
+
+# ---------------- EFFECT OF DEPTH LIMIT ---------------- #
+
+print("\n===== Effect of Different Depth Limits =====")
+
+print("""
+1. Small Depth Limit:
+---------------------
+- Search explores only nearby nodes.
+- Faster execution.
+- May FAIL to find the goal even if it exists deeper in the graph.
+
+
+2. Large Depth Limit:
+---------------------
+- Explores more nodes.
+- Higher memory and execution time.
+- Better chance of finding the goal.
+
+
+3. Very Large Depth Limit:
+--------------------------
+- Behaves similar to DFS.
+- Can explore unnecessary paths deeply.
+
+
+4. Optimal Depth Limit:
+-----------------------
+- Best performance when the approximate depth of the goal is known.
+""")
+
+
+# ---------------- COMPLEXITY ANALYSIS ---------------- #
+
+print("\n===== Complexity Analysis =====")
+
+print("""
+Time Complexity:
+----------------
+Worst Case Time Complexity = O(b^d)
+
+Where:
+b = Branching factor
+d = Depth limit
+
+Reason:
+Each node can generate multiple child nodes up to the given depth.
+
+
+Space Complexity:
+-----------------
+Space Complexity = O(d)
+
+Reason:
+DLS stores only the current path from root to deepest node.
+
+
+Shortest Path Property:
+-----------------------
+DLS does NOT guarantee the shortest path.
+
+Reason:
+It explores depth-wise and stops when the goal is found
+within the allowed depth.
+""")
+
+
+# ---------------- SPECIAL CASES COVERED ---------------- #
+
+print("\n===== Special Cases Handled =====")
+
+print("""
+✔ Directed Graph
+✔ Undirected Graph
+✔ Invalid Vertex Input
+✔ Negative Depth Limit
+✔ Disconnected Graph
+✔ Goal Not Reachable
+✔ Goal Beyond Depth Limit
+✔ Source Equals Goal
+✔ Cyclic Graphs (using visited array)
+""")
+
+
+
+Example Input
+Enter number of vertices: 7
+Is the graph directed? (yes/no): no
+Enter number of edges: 8
+
+Enter edges (u v):
+Edge 1: 0 1
+Edge 2: 0 2
+Edge 3: 1 3
+Edge 4: 1 4
+Edge 5: 2 5
+Edge 6: 5 6
+Edge 7: 4 6
+Edge 8: 3 5
+
+Enter source node: 0
+Enter goal node: 6
+Enter depth limit: 3
+Example Output
+Adjacency List Representation:
+0 -> [1, 2]
+1 -> [0, 3, 4]
+2 -> [0, 5]
+3 -> [1, 5]
+4 -> [1, 6]
+5 -> [2, 6, 3]
+6 -> [5, 4]
+
+DLS Traversal Order:
+0 -> 1 -> 3 -> 5 -> 4 -> 6
+
+Goal node 6 FOUND within depth limit 3
+
+Path from 0 to 6:
+0 -> 1 -> 4 -> 6
+
+Depth of Goal Node: 3
